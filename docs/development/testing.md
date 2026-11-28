@@ -47,8 +47,12 @@ flow in a normal game window or in the relevant export.
 ## GitHub Actions
 
 [CI](../../.github/workflows/ci.yml) runs the headless suite on GitHub-hosted Linux
-and Windows runners for pull requests and pushes to `main`. The release
-workflow calls the same CI workflow for the tagged commit. Both use the
+and Windows runners on pushes to `main`. Run the local suite before opening a
+pull request and include the results in its description. Keep the repository's
+fork workflow approval setting on **Require approval for all external
+contributors** so any workflows proposed by external contributors need approval.
+
+The release workflow calls the same CI workflow for the tagged commit. Both use the
 [setup action](../../.github/actions/setup-godot/action.yml) to download and verify
 the official editor. Release builds also install the Windows and single-threaded
 Web templates.
