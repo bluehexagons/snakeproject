@@ -489,7 +489,7 @@ func _check_stuck_loss() -> void:
 		await get_tree().physics_frame
 	check(player.stuck_elapsed >= Player.STUCK_WARNING_START and main.session_mode != main.SessionMode.GAME_OVER, "Stopping did not give the player time to recover")
 	await get_tree().process_frame
-	check(main.ui.hint_label.visible and main.ui.hint_label.text.begins_with("KEEP MOVING"), "Stuck warning was missing from the HUD")
+	check(main.ui.hint_label.visible and main.ui.hint_label.text.begins_with("Keep moving"), "Stuck warning was missing from the HUD")
 
 	var before_pause = player.stuck_elapsed
 	var partial_sample = player.motion_sample_elapsed

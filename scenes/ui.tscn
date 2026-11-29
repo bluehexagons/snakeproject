@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid="uid://dbkt4gaf6xf28"]
+[gd_scene load_steps=5 format=3 uid="uid://dbkt4gaf6xf28"]
 
 [ext_resource type="Script" uid="uid://c4lkjrkm6ousk" path="res://scripts/ui.gd" id="1_script"]
 
@@ -6,18 +6,6 @@
 
 [ext_resource type="Script" path="res://scripts/gameplay_steering.gd" id="3_steering"]
 [ext_resource type="Material" path="res://resources/menu_glass.tres" id="menu_glass"]
-
-[sub_resource type="StyleBoxFlat" id="HudBackground"]
-bg_color = Color(0.14, 0.29, 0.41, 0.47)
-border_width_left = 1
-border_width_top = 2
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.50, 0.78, 0.90, 0.36)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
 
 [node name="UI" type="Control"]
 layout_mode = 3
@@ -46,11 +34,11 @@ anchor_right = 1.0
 offset_left = -242.0
 offset_top = 12.0
 offset_right = -12.0
-offset_bottom = 60.0
+offset_bottom = 64.0
 grow_horizontal = 0
+theme_type_variation = &"GlassBadge"
 theme_override_font_sizes/font_size = 22
-theme_override_styles/normal = SubResource("HudBackground")
-text = "SCORE  0"
+text = "Score  ·  0"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -59,11 +47,11 @@ layout_mode = 1
 offset_left = 12.0
 offset_top = 12.0
 offset_right = 242.0
-offset_bottom = 60.0
+offset_bottom = 64.0
 theme_override_colors/font_color = Color(0.7, 0.85, 0.95, 1)
+theme_type_variation = &"GlassBadge"
 theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("HudBackground")
-text = "LENGTH 01   SPEED 1.0x"
+text = "Length 1  ·  Speed 1.0×"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -79,9 +67,9 @@ offset_top = -65.0
 offset_bottom = -37.0
 grow_horizontal = 2
 theme_override_colors/font_color = Color(0.75, 0.95, 1, 1)
+theme_type_variation = &"GlassBadge"
 theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("HudBackground")
-text = "EAT GLOWING FOOD TO GROW"
+text = "Eat glowing food to grow"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -112,6 +100,7 @@ offset_bottom = 60.0
 theme_override_constants/separation = 8
 
 [node name="PauseButton" type="Button" parent="ActionBar"]
+mouse_default_cursor_shape = 2
 custom_minimum_size = Vector2(100, 48)
 layout_mode = 2
 focus_mode = 0
@@ -119,6 +108,7 @@ text = "Pause"
 tooltip_text = "Pause (Esc)"
 
 [node name="CameraButton" type="Button" parent="ActionBar"]
+mouse_default_cursor_shape = 2
 custom_minimum_size = Vector2(100, 48)
 layout_mode = 2
 focus_mode = 0
@@ -136,9 +126,9 @@ offset_left = -100.0
 offset_top = -20.0
 offset_right = 100.0
 offset_bottom = 20.0
+theme_type_variation = &"GlassBadge"
 theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = SubResource("HudBackground")
-text = "GAME PAUSED"
+text = "Paused"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -151,20 +141,20 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.020, 0.030, 0.069, 0.38)
+color = Color(0.019, 0.032, 0.071, 0.48)
 
 [node name="PauseMenu" type="Panel" parent="."]
 visible = false
-custom_minimum_size = Vector2(300, 310)
+custom_minimum_size = Vector2(320, 0)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -150.0
+offset_left = -160.0
 offset_top = -155.0
-offset_right = 150.0
+offset_right = 160.0
 offset_bottom = 155.0
 grow_horizontal = 2
 grow_vertical = 2
@@ -186,32 +176,36 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 25.0
-offset_top = 25.0
-offset_right = -25.0
-offset_bottom = -25.0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = -24.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 15
+theme_override_constants/separation = 10
 alignment = 1
 
 [node name="PauseLabel" type="Label" parent="PauseMenu/VBoxContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
-text = "PAUSED"
+text = "Paused"
 horizontal_alignment = 1
 
 [node name="ResumeButton" type="Button" parent="PauseMenu/VBoxContainer"]
+mouse_default_cursor_shape = 2
+theme_type_variation = &"PrimaryButton"
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 text = "Resume"
 
 [node name="MainMenuButton" type="Button" parent="PauseMenu/VBoxContainer"]
+mouse_default_cursor_shape = 2
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 text = "Main Menu"
 
 [node name="QuitButton" type="Button" parent="PauseMenu/VBoxContainer"]
+mouse_default_cursor_shape = 2
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 text = "Quit"
@@ -221,20 +215,21 @@ visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.7, 0.55, 1)
 text = "Save failed. Try again."
+autowrap_mode = 2
 horizontal_alignment = 1
 
 [node name="GameOverMenu" type="Panel" parent="."]
 visible = false
-custom_minimum_size = Vector2(300, 310)
+custom_minimum_size = Vector2(320, 0)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -150.0
+offset_left = -160.0
 offset_top = -155.0
-offset_right = 150.0
+offset_right = 160.0
 offset_bottom = 155.0
 grow_horizontal = 2
 grow_vertical = 2
@@ -256,42 +251,46 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 25.0
-offset_top = 25.0
-offset_right = -25.0
-offset_bottom = -25.0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = -24.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 15
+theme_override_constants/separation = 10
 alignment = 1
 
 [node name="GameOverLabel" type="Label" parent="GameOverMenu/VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 0
-theme_override_colors/font_color = Color(1, 0.48, 0.37, 1)
+theme_override_colors/font_color = Color(1, 0.76, 0.69, 1)
 theme_override_font_sizes/font_size = 32
-text = "GAME OVER"
+text = "Game over"
 horizontal_alignment = 1
 
 [node name="ScoreLabel" type="Label" parent="GameOverMenu/VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 0
-text = "Final Score: 0"
+theme_override_font_sizes/font_size = 24
+text = "Score  ·  0"
 horizontal_alignment = 1
 
 [node name="SummaryLabel" type="Label" parent="GameOverMenu/VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 0
 theme_override_colors/font_color = Color(0.7, 0.85, 0.95, 1)
-text = "Best Score: 0"
+text = "Best  ·  0"
 horizontal_alignment = 1
 
 [node name="RetryButton" type="Button" parent="GameOverMenu/VBoxContainer"]
+mouse_default_cursor_shape = 2
+theme_type_variation = &"PrimaryButton"
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 text = "Retry"
 
 [node name="MainMenuButton" type="Button" parent="GameOverMenu/VBoxContainer"]
+mouse_default_cursor_shape = 2
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 text = "Main Menu"

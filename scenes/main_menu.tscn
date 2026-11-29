@@ -77,13 +77,13 @@ theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.3)
 theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
 theme_override_font_sizes/font_size = 48
-text = "SNAKE 3D"
+text = "Snake 3D"
 horizontal_alignment = 1
 
 [node name="InstructionsLabel" type="Label" parent="Panel/VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 0
-theme_override_colors/font_color = Color(0.75, 0.8, 0.85, 1)
+theme_override_colors/font_color = Color(0.76, 0.85, 0.91, 1)
 theme_override_font_sizes/font_size = 15
 text = "Collect glowing food. Avoid red walls and rocks."
 horizontal_alignment = 1
@@ -92,24 +92,34 @@ autowrap_mode = 2
 [node name="BestScoreLabel" type="Label" parent="Panel/VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 0
-theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
+theme_override_colors/font_color = Color(1, 0.87, 0.57, 1)
 theme_override_font_sizes/font_size = 16
-text = "BEST SCORE  0"
+text = "Best score  ·  0"
 horizontal_alignment = 1
 
 [node name="ContinueButton" type="Button" parent="Panel/VBoxContainer"]
+mouse_default_cursor_shape = 2
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 text = "Continue"
 
-[node name="NewGameButton" type="Button" parent="Panel/VBoxContainer"]
+[node name="NewRunActions" type="BoxContainer" parent="Panel/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+vertical = true
+
+[node name="NewGameButton" type="Button" parent="Panel/VBoxContainer/NewRunActions"]
+mouse_default_cursor_shape = 2
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
+size_flags_horizontal = 3
 text = "New Game"
 
-[node name="QuitButton" type="Button" parent="Panel/VBoxContainer"]
+[node name="QuitButton" type="Button" parent="Panel/VBoxContainer/NewRunActions"]
+mouse_default_cursor_shape = 2
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Quit"
 
 [node name="VersionLabel" type="Label" parent="Panel"]
@@ -122,6 +132,6 @@ offset_top = -34.0
 offset_bottom = -12.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.63, 0.75, 0.83, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 13
 horizontal_alignment = 1
 vertical_alignment = 1
