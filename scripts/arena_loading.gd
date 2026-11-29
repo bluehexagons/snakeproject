@@ -1,9 +1,15 @@
 extends CanvasLayer
 
+signal transition_finished
+
 const ARENA_PATH = "res://scenes/main.tscn"
-const MIN_VISIBLE_MSEC = 320
+const MENU_PATH = "res://scenes/main_menu.tscn"
+const COVER_DURATION = 0.18
+const REVEAL_DURATION = 0.26
+const MIN_COVERED_MSEC = 110
 
 @onready var screen: Control = $Screen
+@onready var panel: Panel = $Screen/Center/Panel
 @onready var status_label: Label = $Screen/Center/Panel/Content/Status
 @onready var activity: Control = $Screen/Center/Panel/Content/Activity
 @onready var back_button: Button = $Screen/Center/Panel/Content/Back
@@ -14,10 +20,22 @@ var lost_focus := false
 
 func _ready() -> void:
 	back_button.pressed.connect(_dismiss_error)
+	screen.resized.connect(_fit_panel)
+	panel.resized.connect(_fit_panel)
 	set_process_input(false)
 
+func is_transitioning() -> bool:
+	return screen.visible
+
 func open_arena(resume: bool) -> void:
-	if screen.visible:
+	var status := "Restoring your run…" if resume else "Preparing the arena…"
+	_change_scene(ARENA_PATH, status, not resume, 1.12 if resume else 1.27)
+
+func open_main_menu() -> void:
+	_change_scene(MENU_PATH, "Returning to the main menu…", false, 0.89)
+
+func _change_scene(path: String, status: String, clear_save: bool, cue_pitch: float) -> void:
+	if is_transitioning():
 		return
 
 	var tree := get_tree()
@@ -26,51 +44,72 @@ func open_arena(resume: bool) -> void:
 	previous_focus = get_viewport().gui_get_focus_owner()
 	if is_instance_valid(previous_focus):
 		previous_focus.release_focus()
+
 	tree.paused = true
 	set_process_input(true)
-	status_label.text = "Restoring your run…" if resume else "Preparing the arena…"
+	status_label.text = status
 	back_button.hide()
 	activity.show()
+	screen.modulate.a = 0.0
 	screen.show()
-	SoundFx.play(SoundFx.Cue.UI, 0.53, 1.12 if resume else 1.27)
+	_fit_panel()
+	SoundFx.play(SoundFx.Cue.UI, 0.53, cue_pitch)
 
-	var shown_at := Time.get_ticks_msec()
-	# Give the loading screen a frame before the single-threaded Web load.
+	await _fade_screen(1.0, COVER_DURATION)
+	var covered_at := Time.get_ticks_msec()
+	# Present the opaque screen before a synchronous Web load or scene setup.
 	await tree.process_frame
 	await tree.process_frame
-	var arena := await _load_arena()
-	var remaining_msec := MIN_VISIBLE_MSEC - (Time.get_ticks_msec() - shown_at)
+	var destination := await _load_scene(path)
+	var remaining_msec := MIN_COVERED_MSEC - (Time.get_ticks_msec() - covered_at)
 	if remaining_msec > 0:
 		await tree.create_timer(remaining_msec / 1000.0, true, false, true).timeout
 
-	if arena == null:
-		_show_error("Couldn't load the arena.")
+	if destination == null:
+		_show_error("Couldn't load the next screen.")
 		return
-	if not resume and not GameState.delete_save_game():
+	if clear_save and not GameState.delete_save_game():
 		_show_error("Couldn't clear the saved run.")
 		return
-	if tree.change_scene_to_packed(arena) != OK:
-		_show_error("Couldn't open the arena.")
+	if tree.change_scene_to_packed(destination) != OK:
+		_show_error("Couldn't open the next screen.")
 		return
 
 	await tree.scene_changed
+	await tree.process_frame
+	Engine.time_scale = 1.0
+	await _fade_screen(0.0, REVEAL_DURATION)
+	var new_scene := tree.current_scene
 	_close_screen(false)
 	previous_focus = null
-	if lost_focus and tree.current_scene:
-		tree.current_scene.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	if lost_focus and is_instance_valid(new_scene) and path == ARENA_PATH:
+		new_scene.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	transition_finished.emit()
 
-func _load_arena() -> PackedScene:
+func _fit_panel() -> void:
+	var available := screen.size - Vector2(24, 24)
+	panel.pivot_offset = panel.size * 0.5
+	var fit := available / panel.size
+	panel.scale = Vector2.ONE * clampf(minf(fit.x, fit.y), 0.01, 1.0)
+
+func _fade_screen(alpha: float, duration: float) -> Signal:
+	var tween := create_tween().set_ignore_time_scale(true)
+	tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(screen, "modulate:a", alpha, duration)
+	return tween.finished
+
+func _load_scene(path: String) -> PackedScene:
 	if OS.has_feature("web"):
-		return ResourceLoader.load(ARENA_PATH, "PackedScene") as PackedScene
-	if ResourceLoader.load_threaded_request(ARENA_PATH, "PackedScene") != OK:
+		return ResourceLoader.load(path, "PackedScene") as PackedScene
+	if ResourceLoader.load_threaded_request(path, "PackedScene") != OK:
 		return null
-	var status := ResourceLoader.load_threaded_get_status(ARENA_PATH)
+	var status := ResourceLoader.load_threaded_get_status(path)
 	while status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		await get_tree().process_frame
-		status = ResourceLoader.load_threaded_get_status(ARENA_PATH)
+		status = ResourceLoader.load_threaded_get_status(path)
 	if status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 		return null
-	return ResourceLoader.load_threaded_get(ARENA_PATH) as PackedScene
+	return ResourceLoader.load_threaded_get(path) as PackedScene
 
 func _show_error(message: String) -> void:
 	status_label.text = message
@@ -79,10 +118,14 @@ func _show_error(message: String) -> void:
 	back_button.grab_focus()
 
 func _dismiss_error() -> void:
+	# Keep input blocked while the recovery screen fades away.
+	back_button.hide()
+	await _fade_screen(0.0, COVER_DURATION)
 	_close_screen(was_paused)
 	if is_instance_valid(previous_focus) and previous_focus.is_visible_in_tree():
 		previous_focus.grab_focus()
 	previous_focus = null
+	transition_finished.emit()
 
 func _close_screen(paused: bool) -> void:
 	screen.hide()
@@ -97,5 +140,5 @@ func _input(event: InputEvent) -> void:
 		_dismiss_error()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and screen.visible:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and is_transitioning():
 		lost_focus = true

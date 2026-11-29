@@ -6,5 +6,5 @@ void fragment() {
 	float ribbon = exp(-abs(sweep - 0.50) * 15.0) * 0.056;
 	float edge_fade = smoothstep(0.0, 0.045, min(UV.x, 1.0 - UV.x));
 	vec3 cool = mix(vec3(0.43, 0.79, 0.96), vec3(0.72, 0.60, 0.96), UV.x);
-	COLOR = vec4(cool, (top + ribbon) * edge_fade);
+	COLOR *= vec4(cool, (top + ribbon) * edge_fade);
 }

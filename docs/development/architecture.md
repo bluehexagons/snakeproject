@@ -4,11 +4,13 @@
 autoloads, physics settings, and renderer. The game starts in the
 [main menu](../../scenes/main_menu.tscn). **New Game** and **Continue** both
 open the [arena scene](../../scenes/main.tscn) through the
-[loading overlay](../../scenes/arena_loading.tscn). Retry uses the same loader.
-New Game and Retry clear the current run after the arena resource is ready.
+[loading overlay](../../scenes/arena_loading.tscn). Retry and returning to the main menu use the same overlay. It covers the old
+scene, loads and sets up the destination, then fades out before returning
+input to the game. New Game and Retry clear the current run after the arena resource is ready.
 Continue loads a valid save. Desktop loads the resource on a worker thread.
 The single-threaded Web export draws the overlay before loading on the main
-thread.
+thread. The [Web export shell](../../web/shell.html) shows download progress
+and fades into the main menu once the canvas is ready.
 
 ## Arena and session
 

@@ -47,7 +47,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="Panel" type="Panel" parent="Screen/Center"]
-custom_minimum_size = Vector2(288, 166)
+custom_minimum_size = Vector2(320, 180)
 layout_mode = 2
 mouse_filter = 2
 
@@ -71,22 +71,23 @@ anchor_bottom = 1.0
 offset_left = 16.0
 offset_right = -16.0
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 10
 alignment = 1
 
 [node name="Title" type="Label" parent="Screen/Center/Panel/Content"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "SNAKE 3D"
+theme_override_font_sizes/font_size = 32
+text = "Snake 3D"
 horizontal_alignment = 1
 
 [node name="Status" type="Label" parent="Screen/Center/Panel/Content"]
 layout_mode = 2
 text = "Preparing the arena…"
+autowrap_mode = 2
 horizontal_alignment = 1
 
 [node name="Activity" type="ColorRect" parent="Screen/Center/Panel/Content"]
-custom_minimum_size = Vector2(132, 32)
+custom_minimum_size = Vector2(152, 36)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2

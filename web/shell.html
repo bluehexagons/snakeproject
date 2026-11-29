@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<title>Snake 3D</title>
+	$GODOT_HEAD_INCLUDE
+	<style>
+		:root {
+			color-scheme: dark;
+			font-family: system-ui, sans-serif;
+			background: #080e1d;
+			color: #e6f6ff;
+		}
+
+		html, body {
+			margin: 0;
+			overflow: hidden;
+		}
+
+		canvas {
+			display: block;
+			outline: none;
+			touch-action: none;
+		}
+
+		#startup {
+			position: fixed;
+			inset: 0;
+			display: grid;
+			place-items: center;
+			padding: 12px;
+			background: radial-gradient(ellipse at 20% 18%, #164050, transparent 56%),
+				radial-gradient(ellipse at 80% 82%, #32204e, transparent 54%), #080e1d;
+			transition: opacity 260ms ease-in-out;
+		}
+
+		#startup.revealed {
+			opacity: 0;
+		}
+
+		.pane {
+			box-sizing: border-box;
+			width: min(100%, 320px);
+			padding: 24px;
+			text-align: center;
+			border: 1px solid #87c7f16b;
+			border-top-color: #a8e3ffbd;
+			border-radius: 16px;
+			box-shadow: inset 0 1px 16px #7bd6ff23, 0 16px 44px #0006;
+			background: linear-gradient(153deg, #77c5ed22, transparent 46%), #0b1528cc;
+		}
+
+		h1 {
+			margin: 0 0 8px;
+			font-size: 2rem;
+			line-height: 1.2;
+			letter-spacing: -0.025em;
+		}
+
+		p {
+			margin: 0;
+			line-height: 1.4;
+			color: #c1d8e8;
+			overflow-wrap: anywhere;
+		}
+
+		progress {
+			appearance: none;
+			display: block;
+			width: min(100%, 168px);
+			height: 8px;
+			margin: 20px auto 4px;
+			border: 0;
+			border-radius: 999px;
+			background: #344b65;
+			accent-color: #99e8ff;
+		}
+
+		progress::-webkit-progress-bar {
+			border-radius: inherit;
+			background: #344b65;
+		}
+
+		progress::-webkit-progress-value {
+			border-radius: inherit;
+			background: linear-gradient(90deg, #74bfd8, #b5f0ff);
+		}
+
+		progress::-moz-progress-bar {
+			border-radius: inherit;
+			background: linear-gradient(90deg, #74bfd8, #b5f0ff);
+		}
+
+		progress:indeterminate {
+			appearance: auto;
+		}
+
+		progress[hidden] {
+			display: none;
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			#startup {
+				transition-duration: 0s;
+			}
+		}
+	</style>
+	<noscript><style>#startup-status, progress { display: none; }</style></noscript>
+</head>
+<body>
+	<canvas id="canvas" tabindex="0" inert aria-label="Snake 3D game">
+		Your browser does not support the canvas tag.
+	</canvas>
+	<div id="startup">
+		<div class="pane">
+			<h1>Snake 3D</h1>
+			<p id="startup-status" role="status">Loading the game…</p>
+			<progress id="startup-progress" aria-label="Game download progress"></progress>
+			<noscript><p>Enable JavaScript to play Snake 3D.</p></noscript>
+		</div>
+	</div>
+	<script src="$GODOT_URL"></script>
+	<script>
+		const config = $GODOT_CONFIG;
+		const canvas = document.getElementById('canvas');
+		const startup = document.getElementById('startup');
+		const status = document.getElementById('startup-status');
+		const progress = document.getElementById('startup-progress');
+
+		async function startGame() {
+			try {
+				const missing = Engine.getMissingFeatures({ threads: $GODOT_THREADS_ENABLED });
+				if (missing.length) {
+					throw new Error('This browser is missing ' + missing.join(', ') + '.');
+				}
+				await new Engine(config).startGame({
+					canvas,
+					onProgress(current, total) {
+						if (total > 0 && current >= total) {
+							status.textContent = 'Starting Snake 3D…';
+						}
+						if (total > 0) {
+							progress.max = total;
+							progress.value = current;
+						} else {
+							progress.removeAttribute('value');
+						}
+					},
+				});
+
+				// Let the canvas paint under the loading pane before revealing it.
+				await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+				startup.classList.add('revealed');
+				await Promise.all(startup.getAnimations().map(animation => animation.finished));
+				startup.remove();
+				canvas.inert = false;
+				canvas.focus();
+			} catch (error) {
+				console.error(error);
+				progress.hidden = true;
+				status.textContent = 'Could not start Snake 3D. ' + (error.message || error);
+			}
+		}
+
+		startGame();
+	</script>
+</body>
+</html>

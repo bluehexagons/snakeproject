@@ -43,6 +43,8 @@ func _ready() -> void:
 	_connect_ui()
 	load_game_state()
 	_apply_session_mode()
+	if ArenaLoading.is_transitioning():
+		ArenaLoading.transition_finished.connect(_refresh_steering, CONNECT_ONE_SHOT)
 	update_score(0)
 	DebugTelemetry.start_capture()
 
@@ -136,9 +138,12 @@ func _apply_session_mode() -> void:
 	var menu_paused := session_mode == SessionMode.MENU_PAUSED
 	# The snake and debris still simulate in slow motion after a loss.
 	gameplay_container.process_mode = Node.PROCESS_MODE_DISABLED if quick_paused or menu_paused else Node.PROCESS_MODE_INHERIT
-	ui.steering.set_steering_enabled(session_mode == SessionMode.PLAYING)
+	_refresh_steering()
 	ui.set_gameplay_paused(quick_paused)
 	ui.toggle_pause_menu(menu_paused)
+
+func _refresh_steering() -> void:
+	ui.steering.set_steering_enabled(session_mode == SessionMode.PLAYING)
 
 func spawn_player() -> Player:
 	player = PLAYER_SCENE.instantiate()
@@ -212,12 +217,9 @@ func game_over() -> void:
 	ui.show_game_over(score, GameState.get_best_score(), is_new_best)
 
 func return_to_main_menu() -> void:
-	if not _save_before_leaving():
+	if ArenaLoading.is_transitioning() or not _save_before_leaving():
 		return
-	SoundFx.play(SoundFx.Cue.UI, 0.49, 0.89)
-	Engine.time_scale = 1.0
-	get_tree().paused = false
-	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+	ArenaLoading.open_main_menu()
 
 func save_and_quit() -> void:
 	if is_quitting or not _save_before_leaving():

@@ -33,5 +33,5 @@ void fragment() {
 		vec2(0.48, 0.175), vec3(0.65, 0.54, 0.94));
 	color = glass_pane(color, rotation * (p - vec2(0.63, -0.08) + drift),
 		vec2(0.25, 0.079), vec3(0.41, 0.76, 0.93));
-	COLOR = vec4(color, 1.0);
+	COLOR *= vec4(color, 1.0);
 }

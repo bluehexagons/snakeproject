@@ -169,8 +169,7 @@ func _check_arena_loading() -> bool:
 	if not ArenaLoading.screen.visible or not tree.paused:
 		push_error("New Game did not show the loading screen and suspend the old scene")
 		return false
-	await tree.scene_changed
-	await tree.process_frame
+	await ArenaLoading.transition_finished
 	var arena := tree.current_scene
 	if ArenaLoading.screen.visible or tree.paused or arena.score != 0:
 		push_error("New Game did not hand control to a fresh arena")
@@ -178,10 +177,12 @@ func _check_arena_loading() -> bool:
 
 	arena.update_score(87)
 	arena.return_to_main_menu()
-	await tree.scene_changed
+	if not ArenaLoading.is_transitioning() or not tree.paused:
+		push_error("Returning to the main menu did not cover and suspend the arena")
+		return false
+	await ArenaLoading.transition_finished
 	tree.current_scene.continue_button.pressed.emit()
-	await tree.scene_changed
-	await tree.process_frame
+	await ArenaLoading.transition_finished
 	arena = tree.current_scene
 	if arena.score != 87 or tree.paused:
 		push_error("Continue did not restore the saved run through the loading screen")
@@ -189,8 +190,7 @@ func _check_arena_loading() -> bool:
 
 	arena.game_over()
 	arena.ui.on_retry_pressed()
-	await tree.scene_changed
-	await tree.process_frame
+	await ArenaLoading.transition_finished
 	if ArenaLoading.screen.visible or tree.paused or tree.current_scene.score != 0 or Engine.time_scale != 1.0:
 		push_error("Retry did not hand control to a fresh arena at normal speed")
 		return false
