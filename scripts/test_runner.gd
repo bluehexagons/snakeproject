@@ -194,6 +194,13 @@ func _check_arena_loading() -> bool:
 	if ArenaLoading.screen.visible or tree.paused or tree.current_scene.score != 0 or Engine.time_scale != 1.0:
 		push_error("Retry did not hand control to a fresh arena at normal speed")
 		return false
+
+	# Let the new arena tick and leave it through the normal scene-change path
+	# before shutting down the engine.
+	await tree.physics_frame
+	tree.current_scene.return_to_main_menu()
+	await ArenaLoading.transition_finished
+	await tree.process_frame
 	return true
 
 

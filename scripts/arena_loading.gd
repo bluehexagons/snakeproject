@@ -84,7 +84,7 @@ func _change_scene(path: String, status: String, clear_save: bool, cue_pitch: fl
 	previous_focus = null
 	if lost_focus and is_instance_valid(new_scene) and path == ARENA_PATH:
 		new_scene.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
-	transition_finished.emit()
+	transition_finished.emit.call_deferred()
 
 func _fit_panel() -> void:
 	var available := screen.size - Vector2(24, 24)
@@ -99,7 +99,7 @@ func _fade_screen(alpha: float, duration: float) -> Signal:
 	return tween.finished
 
 func _load_scene(path: String) -> PackedScene:
-	if OS.has_feature("web"):
+	if path == MENU_PATH or OS.has_feature("web"):
 		return ResourceLoader.load(path, "PackedScene") as PackedScene
 	if ResourceLoader.load_threaded_request(path, "PackedScene") != OK:
 		return null
@@ -125,7 +125,7 @@ func _dismiss_error() -> void:
 	if is_instance_valid(previous_focus) and previous_focus.is_visible_in_tree():
 		previous_focus.grab_focus()
 	previous_focus = null
-	transition_finished.emit()
+	transition_finished.emit.call_deferred()
 
 func _close_screen(paused: bool) -> void:
 	screen.hide()
