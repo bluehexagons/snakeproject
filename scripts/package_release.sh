@@ -22,17 +22,50 @@ fi
 
 godot="${GODOT:-godot}"
 mkdir -p build
-package_dir="$(mktemp -d build/release.XXXXXX)"
-trap 'rm -rf -- "$package_dir"' EXIT
-windows_dir="$package_dir/windows"
-web_dir="$package_dir/web"
+package_dir=build/release
+stage_dir=build/.release-stage
+previous_dir=build/.release-previous
+if [[ -L build || -L build/.release.lock ]]; then
+  echo "Release staging must use real paths under build." >&2
+  exit 1
+fi
+exec 9>>build/.release.lock
+flock 9
+
+for directory in "$package_dir" "$stage_dir" "$previous_dir"; do
+  if [[ -L "$directory" || ( -e "$directory" && ! -d "$directory" ) ]]; then
+    echo "Unexpected release path: $directory" >&2
+    exit 1
+  fi
+done
+
+restore_previous() {
+  if [[ -d "$previous_dir" && ! -e "$package_dir" ]]; then
+    mv -T -- "$previous_dir" "$package_dir"
+  fi
+}
+
+cleanup() {
+  restore_previous
+  rm -rf -- "$stage_dir"
+}
+
+# Recover a prior swap or clear staging left by an interrupted build.
+restore_previous
+rm -rf -- "$stage_dir" "$previous_dir"
+mkdir -m 700 -- "$stage_dir"
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+exec 8<"$stage_dir"
+windows_dir="$stage_dir/windows"
+web_dir="$stage_dir/web"
 mkdir -p "$windows_dir" "$web_dir"
 
 # Import before exporting on an empty checkout. Treat editor errors as failures
 # even when Godot exits successfully.
 run_godot() {
-  local log
-  log="$(mktemp)"
+  local log="$stage_dir/.godot.log"
   if ! "$godot" --headless --path . "$@" > "$log" 2>&1 || grep -q 'ERROR:' "$log"; then
     cat "$log" >&2
     rm -f "$log"
@@ -72,5 +105,10 @@ printf '%s\n' "$tag" > "$web_dir/version.txt"
     "${project_notices[@]}" "${godot_notices[@]}"
 )
 
-trap - EXIT
+if [[ -d "$package_dir" ]]; then
+  mv -T -- "$package_dir" "$previous_dir"
+fi
+chmod 755 "$stage_dir"
+mv -T -- "$stage_dir" "$package_dir"
+rm -rf -- "$previous_dir"
 printf '%s\n' "$package_dir"

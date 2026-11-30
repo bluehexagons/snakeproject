@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "instructions": "Stop packaging before cleanup. Successful packages can be held by release jobs and managed previews.",
+  "preserve": ["build/.gdignore", "build/release", "build/.release-previous", "build/web", "build/windows"],
+  "rules": [
+    {
+      "name": "abandoned-release-stage",
+      "paths": ["build/.release-stage"],
+      "strategy": "generated",
+      "instructions": "Remove staging from an interrupted release after confirming no release packager is running. The packager also clears this directory itself on the next run."
+    }
+  ]
+}

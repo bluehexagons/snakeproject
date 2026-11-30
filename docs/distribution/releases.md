@@ -30,7 +30,7 @@ Open `http://127.0.0.1:8000/`. Keep the Web export files together on the host.
 
 ## Build release packages
 
-The [release packager](../../scripts/package_release.sh) runs on Linux with Bash, `curl`, `zip`,
+The [release packager](../../scripts/package_release.sh) runs on Linux with Bash, `flock`, `curl`, `zip`,
 and matching Godot templates. Pass a tag-shaped version that matches the current
 checkout. This only creates local artifacts.
 
@@ -38,8 +38,17 @@ checkout. This only creates local artifacts.
 bash scripts/package_release.sh v0.5.0
 ```
 
-The script prints the fresh `build/release.*` directory containing the Windows
-ZIP and the `web/` site. Each contains `LICENSE`, `LICENSE-CC0.txt`,
+The script prints `build/release`, which contains the Windows ZIP and the
+`web/` site. Each successful run replaces the previous package. Failed builds
+leave the previous package available. Copy output you need to retain to your
+release or evidence destination before running the packager again.
+
+When packaging is idle, Basaltwater's `abandoned-release-stage` cleanup rule
+can remove staging left by an interrupted run. The next packaging run also
+clears it. Earlier `build/release.*` directories use the legacy layout. Check
+publication receipts and retained QA references before removing them.
+
+The ZIP and site each contain `LICENSE`, `LICENSE-CC0.txt`,
 `docs/distribution/assets.md`, `NOTICE`, `GODOT_LICENSE.txt`, and
 `GODOT_COPYRIGHT.txt`.
 Use the packaged output when redistributing a build so the license files
