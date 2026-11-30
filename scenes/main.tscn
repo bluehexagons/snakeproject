@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3 uid="uid://b6s0if4c7k0x"]
+[gd_scene load_steps=21 format=3 uid="uid://b6s0if4c7k0x"]
 
 [ext_resource type="Script" uid="uid://yumb31ci6jtu" path="res://scripts/game_manager.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://dbkt4gaf6xf28" path="res://scenes/ui.tscn" id="2_ui"]
@@ -9,6 +9,7 @@
 [ext_resource type="Shader" path="res://shaders/arena_backdrop.gdshader" id="6_backdrop"]
 [ext_resource type="Script" path="res://scripts/arena_border.gd" id="7_border_script"]
 [ext_resource type="Shader" path="res://shaders/hazard_rail.gdshader" id="8_rail_shader"]
+[ext_resource type="Shader" path="res://shaders/glass_surface.gdshader" id="9_glass"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
 sky_top_color = Color(0.16, 0.28, 0.39, 1)
@@ -44,7 +45,6 @@ volumetric_fog_albedo = Color(0.32, 0.47, 0.55, 1)
 volumetric_fog_sky_affect = 0.1
 
 [sub_resource type="ShaderMaterial" id="FloorMaterial"]
-render_priority = -10
 shader = ExtResource("5_floor")
 
 [sub_resource type="PlaneMesh" id="FloorMesh"]
@@ -55,17 +55,15 @@ material = SubResource("FloorMaterial")
 size = Vector3(22, 0.1, 22)
 
 [sub_resource type="StandardMaterial3D" id="FrameMaterial"]
-albedo_color = Color(0.088, 0.137, 0.181, 1)
-metallic = 0.56
-roughness = 0.41
+albedo_color = Color(0.70, 0.59, 0.46, 1)
+roughness = 0.51
 
-[sub_resource type="StandardMaterial3D" id="TrimMaterial"]
-albedo_color = Color(0.08, 0.24, 0.29, 1)
-metallic = 0.42
-roughness = 0.34
-emission_enabled = true
-emission = Color(0.09, 0.29, 0.35, 1)
-emission_energy_multiplier = 0.48
+[sub_resource type="ShaderMaterial" id="TrimMaterial"]
+shader = ExtResource("9_glass")
+shader_parameter/glass_tint = Color(0.12, 0.38, 0.29, 1)
+shader_parameter/glow_tint = Color(0.13, 0.31, 0.28, 1)
+shader_parameter/glow_strength = 0.15
+shader_parameter/opacity = 0.76
 
 [sub_resource type="ShaderMaterial" id="BackdropMaterial"]
 shader = ExtResource("6_backdrop")
@@ -115,7 +113,7 @@ material_override = SubResource("RailMaterial")
 
 [node name="KeyLight" type="DirectionalLight3D" parent="GameplayContainer"]
 rotation = Vector3(-0.76, -0.62, 0)
-light_color = Color(0.82, 0.91, 1, 1)
+light_color = Color(1, 0.96, 0.88, 1)
 light_energy = 1.17
 shadow_enabled = true
 shadow_bias = 0.1
@@ -128,7 +126,7 @@ sky_mode = 1
 
 [node name="FillLight" type="DirectionalLight3D" parent="GameplayContainer"]
 rotation = Vector3(-0.51, 2.3, 0)
-light_color = Color(0.39, 0.76, 0.83, 1)
+light_color = Color(0.48, 0.70, 0.76, 1)
 light_energy = 0.38
 sky_mode = 1
 
@@ -154,7 +152,7 @@ transform = Transform3D(-9.61651e-08, 0, 1, 0, 1, 0, -22, 0, -4.37114e-08, 11, 0
 transform = Transform3D(-9.61651e-08, 0, 1, 0, 1, 0, -22, 0, -4.37114e-08, -11, 0, 0)
 
 [node name="Backdrop" type="MeshInstance3D" parent="GameplayContainer"]
-position = Vector3(0, -3, 0)
+position = Vector3(0, -1.45, 0)
 cast_shadow = 0
 mesh = SubResource("BackdropMesh")
 

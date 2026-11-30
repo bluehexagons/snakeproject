@@ -11,14 +11,19 @@ func _ready() -> void:
 		_contour(11.50, 0.52, 0.36),
 		_contour(11.50, 0.52, 0.0),
 	])
-	$Frame.mesh = _build_base(11.40, 0.5, -0.03, -0.99)
-	$Trim.mesh = _build_base(11.57, 0.54, -0.695, -0.785)
-
-func _build_base(extent: float, chamfer: float, top: float, bottom: float) -> ArrayMesh:
-	return _build_mesh([
-		_contour(10.4, 0.06, top),
-		_contour(extent, chamfer, top),
-		_contour(extent, chamfer, bottom),
+	# The ceramic base rolls inward above and below its inset glass band.
+	$Frame.mesh = _build_mesh([
+		_contour(10.40, 0.06, -0.025),
+		_contour(12.05, 0.62, -0.025),
+		_contour(12.24, 0.69, -0.22),
+		_contour(12.24, 0.69, -0.97),
+		_contour(12.02, 0.64, -1.17),
+	])
+	$Trim.mesh = _build_mesh([
+		_contour(12.22, 0.69, -0.51),
+		_contour(12.31, 0.73, -0.55),
+		_contour(12.31, 0.73, -0.78),
+		_contour(12.22, 0.69, -0.82),
 	])
 
 func _build_mesh(contours: Array[PackedVector3Array]) -> ArrayMesh:

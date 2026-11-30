@@ -49,8 +49,12 @@ The [glass surface shader](../../shaders/glass_surface.gdshader) uses alpha blen
 view-dependent reflections for the snake, rocks, and food. It uses procedural
 highlights without a screen texture, so moving bodies share the same shader
 under Compatibility rendering. Physics objects keep their tint and impact
-flash in per-object materials while sharing their meshes. The floor and
-hazard walls use separate shaders for their translucent panes.
+flash in per-object materials while sharing their meshes. The arena pairs
+[opaque glazed porcelain tiles](../../shaders/arena_floor.gdshader) and a
+beveled ceramic base with a glass trim band and translucent hazard walls.
+The arena, menu, and loading screen share an
+[animated smoked glass backdrop](../../shaders/moving_glass.gdshaderinc).
+Adjacent rows glide in opposite directions.
 
 The main menu and HUD share [the arena theme](../../resources/arena_theme.tres)
 for panel and button styling. Menu panels layer a

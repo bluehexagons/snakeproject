@@ -1,6 +1,6 @@
 shader_type spatial;
 
-uniform vec4 rail_color : source_color = vec4(0.31, 0.095, 0.103, 1.0);
+uniform vec4 rail_color : source_color = vec4(0.095, 0.11, 0.105, 1.0);
 uniform vec4 lamp_color : source_color = vec4(1.0, 0.24, 0.14, 1.0);
 varying vec3 world_position;
 
@@ -18,11 +18,10 @@ void fragment() {
 	float spine = max(cross_rail - 10.80, (edge.x + edge.y - 21.36) * 0.7071);
 	float strip = 1.0 - smoothstep(0.045, 0.078, abs(spine));
 	float upper_face = smoothstep(0.33, 0.46, world_position.y);
-	float vents = smoothstep(0.14, 0.48, fract(along * 1.45 + world_position.y * 2.4));
+	float lens = smoothstep(0.11, 0.23, panel) * (1.0 - smoothstep(0.79, 0.88, panel));
 	float signal = mix(lamp, 1.0, corner) * strip * upper_face;
-	vec3 casing = mix(rail_color.rgb, vec3(0.17, 0.09, 0.105), corner);
-	ALBEDO = casing * (0.62 + upper_face * (0.30 + vents * 0.22 * (1.0 - corner)));
+	vec3 casing = mix(rail_color.rgb, vec3(0.11, 0.105, 0.10), corner);
+	ALBEDO = mix(casing, lamp_color.rgb * 0.32, lens * upper_face * (1.0 - corner) * 0.62);
 	EMISSION = lamp_color.rgb * (signal * 1.6 + lamp * 0.04 * (1.0 - corner));
-	METALLIC = 0.20;
-	ROUGHNESS = 0.22;
+	ROUGHNESS = mix(0.54, 0.20, lens * strip * upper_face);
 }
