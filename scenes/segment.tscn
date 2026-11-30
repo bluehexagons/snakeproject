@@ -1,7 +1,9 @@
-[gd_scene load_steps=6 format=3 uid="uid://xwsutxumcfb3"]
+[gd_scene load_steps=7 format=3 uid="uid://xwsutxumcfb3"]
 
 [ext_resource type="Script" uid="uid://m5hsgvwsmtos" path="res://scripts/segment.gd" id="1_script"]
 [ext_resource type="Shader" path="res://shaders/glass_surface.gdshader" id="glass_shader"]
+
+[ext_resource type="SphereMesh" path="res://resources/glass_shadow_mesh.tres" id="shadow_mesh"]
 
 [sub_resource type="ShaderMaterial" id="GlassMaterial"]
 shader = ExtResource("glass_shader")
@@ -27,6 +29,11 @@ script = ExtResource("1_script")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="."]
 cast_shadow = 0
 mesh = SubResource("SphereMesh_1")
+
+[node name="ShadowCaster" type="MeshInstance3D" parent="MeshInstance3D"]
+cast_shadow = 3
+gi_mode = 0
+mesh = ExtResource("shadow_mesh")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 shape = SubResource("SphereShape3D_1")

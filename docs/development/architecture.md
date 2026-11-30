@@ -26,7 +26,8 @@ and fades into the main menu once the canvas is ready.
 - [GameplaySteering](../../scripts/gameplay_steering.gd) handles keyboard,
   mouse, touch, and gamepad steering. [GameUI](../../scripts/ui.gd) lays out
   the HUD and reports the available play area to
-  [GameCamera](../../scripts/game_camera.gd), which fits the arena to it.
+  [GameCamera](../../scripts/game_camera.gd), which orbits the arena on a fixed
+  axis and frames the projected bounds within the available area.
 
 ## Physics and feedback
 
@@ -54,7 +55,11 @@ flash in per-object materials while sharing their meshes. The arena pairs
 beveled ceramic base with a glass trim band and translucent hazard walls.
 The arena, menu, and loading screen share an
 [animated smoked glass backdrop](../../shaders/moving_glass.gdshaderinc).
-Adjacent rows glide in opposite directions.
+Adjacent rows glide in opposite directions. A
+[studio sky](../../shaders/studio_sky.gdshader) supplies static environment
+reflections. The warm key light casts shadows from the rail and low-poly
+proxies attached to the glass bodies. This lets the bodies stay translucent
+while their silhouettes can still anchor them to the floor.
 
 The main menu and HUD share [the arena theme](../../resources/arena_theme.tres)
 for panel and button styling. Menu panels layer a

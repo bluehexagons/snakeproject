@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3 uid="uid://b6s0if4c7k0x"]
+[gd_scene load_steps=22 format=3 uid="uid://b6s0if4c7k0x"]
 
 [ext_resource type="Script" uid="uid://yumb31ci6jtu" path="res://scripts/game_manager.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://dbkt4gaf6xf28" path="res://scenes/ui.tscn" id="2_ui"]
@@ -11,38 +11,36 @@
 [ext_resource type="Shader" path="res://shaders/hazard_rail.gdshader" id="8_rail_shader"]
 [ext_resource type="Shader" path="res://shaders/glass_surface.gdshader" id="9_glass"]
 
-[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
-sky_top_color = Color(0.16, 0.28, 0.39, 1)
-sky_horizon_color = Color(0.09, 0.18, 0.25, 1)
-ground_bottom_color = Color(0.018, 0.027, 0.052, 1)
-ground_horizon_color = Color(0.09, 0.18, 0.25, 1)
+[ext_resource type="Shader" path="res://shaders/studio_sky.gdshader" id="10_sky"]
+
+[sub_resource type="ShaderMaterial" id="StudioSkyMaterial"]
+shader = ExtResource("10_sky")
 
 [sub_resource type="Sky" id="Sky_1"]
-sky_material = SubResource("SkyMaterial")
+radiance_size = 2
+process_mode = 1
+sky_material = SubResource("StudioSkyMaterial")
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 2
 sky = SubResource("Sky_1")
 ambient_light_source = 3
-ambient_light_color = Color(0.56, 0.69, 0.82, 1)
-ambient_light_sky_contribution = 0.34
-ambient_light_energy = 0.46
+ambient_light_color = Color(0.72, 0.78, 0.85, 1)
+ambient_light_sky_contribution = 0.22
+ambient_light_energy = 0.52
+reflected_light_source = 2
 tonemap_mode = 2
+tonemap_exposure = 0.91
+tonemap_white = 2.2
 ssao_enabled = true
-ssao_radius = 1.1
-ssao_intensity = 1.35
+ssao_radius = 0.65
+ssao_intensity = 0.85
 glow_enabled = true
-glow_intensity = 0.58
-glow_blend_mode = 1
-glow_bloom = 0.025
-glow_hdr_threshold = 0.86
-fog_enabled = true
-fog_light_color = Color(0.04, 0.072, 0.12, 1)
-fog_density = 0.001
-fog_sky_affect = 0.12
-volumetric_fog_density = 0.003
-volumetric_fog_albedo = Color(0.32, 0.47, 0.55, 1)
-volumetric_fog_sky_affect = 0.1
+glow_intensity = 0.32
+glow_hdr_threshold = 0.90
+volumetric_fog_density = 0.0016
+volumetric_fog_albedo = Color(0.34, 0.43, 0.51, 1)
+volumetric_fog_sky_affect = 0.0
 
 [sub_resource type="ShaderMaterial" id="FloorMaterial"]
 shader = ExtResource("5_floor")
@@ -108,33 +106,32 @@ cast_shadow = 0
 material_override = SubResource("FrameMaterial")
 
 [node name="Rail" type="MeshInstance3D" parent="GameplayContainer/Border"]
-cast_shadow = 0
 material_override = SubResource("RailMaterial")
 
 [node name="KeyLight" type="DirectionalLight3D" parent="GameplayContainer"]
-rotation = Vector3(-0.76, -0.62, 0)
-light_color = Color(1, 0.96, 0.88, 1)
-light_energy = 1.17
+rotation = Vector3(-1.08, -0.98, 0)
+light_color = Color(1, 0.92, 0.79, 1)
+light_energy = 1.26
 shadow_enabled = true
-shadow_bias = 0.1
-shadow_normal_bias = 0.12
-shadow_blur = 1.5
-directional_shadow_mode = 1
-directional_shadow_blend_splits = true
-directional_shadow_max_distance = 38.0
+shadow_bias = 0.10
+shadow_normal_bias = 0.52
+shadow_opacity = 0.67
+shadow_blur = 2.1
+directional_shadow_mode = 0
+directional_shadow_max_distance = 58.0
 sky_mode = 1
 
 [node name="FillLight" type="DirectionalLight3D" parent="GameplayContainer"]
-rotation = Vector3(-0.51, 2.3, 0)
-light_color = Color(0.48, 0.70, 0.76, 1)
-light_energy = 0.38
+rotation = Vector3(-0.50, 2.27, 0)
+light_color = Color(0.52, 0.74, 1, 1)
+light_energy = 0.40
 sky_mode = 1
 
 [node name="Camera3D" type="Camera3D" parent="GameplayContainer"]
 process_mode = 3
-transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 10, 0)
 projection = 1
-size = 15.0
+near = 0.5
+far = 96.0
 script = ExtResource("camera_script")
 
 [node name="Barriers" type="Node3D" parent="GameplayContainer"]

@@ -1,7 +1,9 @@
-[gd_scene load_steps=10 format=3 uid="uid://dx8j5p2kqv4ur"]
+[gd_scene load_steps=11 format=3 uid="uid://dx8j5p2kqv4ur"]
 
 [ext_resource type="Script" uid="uid://i615h83spto7" path="res://scripts/player.gd" id="1_script"]
 [ext_resource type="Shader" path="res://shaders/glass_surface.gdshader" id="glass_shader"]
+
+[ext_resource type="SphereMesh" path="res://resources/glass_shadow_mesh.tres" id="shadow_mesh"]
 
 [sub_resource type="ShaderMaterial" id="GlassMaterial"]
 shader = ExtResource("glass_shader")
@@ -53,6 +55,12 @@ script = ExtResource("1_script")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="."]
 cast_shadow = 0
 mesh = SubResource("SphereMesh_1")
+
+[node name="ShadowCaster" type="MeshInstance3D" parent="MeshInstance3D"]
+scale = Vector3(1.13, 1.13, 1.13)
+cast_shadow = 3
+gi_mode = 0
+mesh = ExtResource("shadow_mesh")
 
 [node name="LeftEye" type="Node3D" parent="MeshInstance3D"]
 position = Vector3(-0.105, 0.336, -0.189)

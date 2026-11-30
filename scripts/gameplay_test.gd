@@ -210,13 +210,11 @@ func _check_device_controls() -> void:
 	player.position = Vector3(0.0, 0.5, 0.0)
 	var window = get_window()
 	var original_size = window.size
-	for resolution in [Vector2i(320, 640), Vector2i(568, 320), Vector2i(640, 480), Vector2i(1440, 540)]:
+	var resolutions := [Vector2i(320, 640), Vector2i(568, 320), Vector2i(640, 480), Vector2i(1440, 540)]
+	for resolution in resolutions:
 		window.size = resolution
 		await get_tree().process_frame
-		var play_area: Rect2 = main.ui.get_play_area()
-		for corner in [Vector3(-11, 0, -11), Vector3(11, 0, -11), Vector3(-11, 0, 11), Vector3(11, 0, 11)]:
-			check(play_area.has_point(main.camera.unproject_position(corner)),
-				"Arena escaped the HUD-safe play area at %s" % resolution)
+		_check_camera_framing(main.camera, main.ui.get_play_area(), "overhead")
 		check(not main.ui.score_label.get_global_rect().intersects(main.ui.stats_label.get_global_rect()),
 			"HUD cards overlap at %s" % resolution)
 
@@ -308,10 +306,13 @@ func _check_device_controls() -> void:
 	button.pressed = true
 	_send_input(button)
 	check(main.camera.is_third_person, "Y did not switch to the angled camera")
-	await get_tree().create_timer(0.8).timeout
-	var angled_area: Rect2 = main.ui.get_play_area()
-	check(angled_area.has_point(main.camera.unproject_position(Vector3(11, 0, 11))),
-		"Angled camera cropped the arena")
+	await get_tree().create_timer(0.25).timeout
+	_check_camera_framing(main.camera, main.ui.get_play_area(), "mid-transition")
+	await get_tree().create_timer(0.3).timeout
+	for resolution in resolutions:
+		window.size = resolution
+		await get_tree().process_frame
+		_check_camera_framing(main.camera, main.ui.get_play_area(), "angled")
 	button.pressed = false
 	_send_input(button)
 	button.button_index = JOY_BUTTON_B
@@ -329,6 +330,16 @@ func _check_device_controls() -> void:
 	check(main.session_mode == main.SessionMode.PLAYING, "A did not activate the focused Resume button")
 	main.free()
 	window.size = original_size
+
+func _check_camera_framing(camera: GameCamera, play_area: Rect2, view: String) -> void:
+	for side in [-1.0, 1.0]:
+		for end in [-1.0, 1.0]:
+			var base_corner := Vector3(side * 12.31, -1.17, end * 12.31)
+			var wall_corner := Vector3(side * 11.0, 3.0, end * 11.0)
+			check(play_area.has_point(camera.unproject_position(base_corner)),
+				"The %s camera cropped the arena base at %s" % [view, play_area.size])
+			check(play_area.has_point(camera.unproject_position(wall_corner)),
+				"The %s camera cropped the hazard walls at %s" % [view, play_area.size])
 
 func _check_rock_drop(container: Node3D) -> void:
 	var rock: Rock = ROCK.instantiate()
