@@ -51,8 +51,10 @@ view-dependent reflections for the snake, rocks, and food. It uses procedural
 highlights without a screen texture, so moving bodies share the same shader
 under Compatibility rendering. Physics objects keep their tint and impact
 flash in per-object materials while sharing their meshes. The arena pairs
-[opaque glazed porcelain tiles](../../shaders/arena_floor.gdshader) and a
-beveled ceramic base with a glass trim band and translucent hazard walls.
+[translucent blue glass tiles](../../shaders/arena_floor.gdshader) with a
+beveled ceramic base, a glass trim band, and hazard rails. The tiles draw
+before the other transparent surfaces so the snake, rocks, and food stay
+visible above the moving backdrop.
 The arena, menu, and loading screen share an
 [animated smoked glass backdrop](../../shaders/moving_glass.gdshaderinc).
 Adjacent rows glide in opposite directions. A

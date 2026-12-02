@@ -43,6 +43,7 @@ volumetric_fog_albedo = Color(0.34, 0.43, 0.51, 1)
 volumetric_fog_sky_affect = 0.0
 
 [sub_resource type="ShaderMaterial" id="FloorMaterial"]
+render_priority = -1
 shader = ExtResource("5_floor")
 
 [sub_resource type="PlaneMesh" id="FloorMesh"]
