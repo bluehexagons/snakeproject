@@ -219,7 +219,10 @@ func _check_device_controls() -> void:
 	player.position = Vector3(0.0, 0.5, 0.0)
 	var window = get_window()
 	var original_size = window.size
-	var resolutions := [Vector2i(320, 640), Vector2i(568, 320), Vector2i(640, 480), Vector2i(1280, 720), Vector2i(1440, 540)]
+	var resolutions := [
+		Vector2i(320, 640), Vector2i(568, 320), Vector2i(640, 480),
+		Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(1440, 540),
+	]
 	for resolution in resolutions:
 		window.size = resolution
 		await get_tree().process_frame

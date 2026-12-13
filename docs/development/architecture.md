@@ -88,6 +88,11 @@ rolling material. The menu and arena floors share the
 The lettering, icons and interface borders are layered Inkscape SVGs in
 [artwork](../../artwork/). Keep the view boxes when editing the paths. The
 button and panel borders use nine-slice margins to preserve their corners.
+Godot imports controls and icons as DPI textures, and the title as a
+mipmapped texture for its variable width. [DisplayScale](../../scripts/display_scale.gd)
+scales the interface in eighth steps on large windows, with the Web device
+pixel ratio as a minimum. Layout and input use the same logical coordinates
+while the arena renders at the full window resolution.
 
 The loading screen sets its theme at runtime because Godot loads autoload
 scenes before it imports SVGs on a fresh checkout.

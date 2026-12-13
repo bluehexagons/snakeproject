@@ -83,6 +83,14 @@ func run() -> void:
 		push_error("Player boosted speed limit did not respect the absolute cap")
 		failed = true
 
+	var ultra_hd := DisplayScale.scale_for_size(Vector2i(3840, 2160), 1.0)
+	if ultra_hd < 2.5 or ultra_hd > 3.0 or ultra_hd != DisplayScale.scale_for_size(Vector2i(2160, 3840), 1.0):
+		push_error("Large displays need readable controls in either orientation")
+		failed = true
+	if DisplayScale.scale_for_size(Vector2i(1170, 2532), 3.0) != 3.0 or DisplayScale.scale_for_size(Vector2i(1280, 720), 1.0) != 1.0:
+		push_error("Display scaling changed phone touch targets or the default window")
+		failed = true
+
 	# A quarter circumference brings the crown to the front of the ball.
 	var travel := Vector3.RIGHT * (0.35 * PI * 0.5)
 	var turn := RollingGlass.roll_step(travel, 0.35)

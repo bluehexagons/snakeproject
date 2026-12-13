@@ -29,7 +29,11 @@ vec3 scaled_glass(vec3 glass, vec3 n, vec3 skin) {
 	vec2 panel = vec2(a.x + a.y + a.z - low - high, low);
 	vec2 grid = vec2(panel.x + panel.y, panel.x - panel.y) * 1.38;
 	vec2 cut = grid - floor(grid + 0.5);
-	float extent = max(abs(cut.x), abs(cut.y));
+	// Curve each scale slightly into the next while keeping the folds
+	// symmetric. Fine concentric cuts disappear at gameplay distance.
+	float major = max(abs(cut.x), abs(cut.y));
+	float minor = min(abs(cut.x), abs(cut.y));
+	float extent = major + 0.37 * minor * minor;
 	float bevel = abs(cut.x) > abs(cut.y) ? cut.x : -cut.y;
 	float pixel = 1.38 * length(fwidth(n));
 	float aa = clamp(pixel * 0.5, 0.02, 0.19);
@@ -45,7 +49,11 @@ vec3 scaled_glass(vec3 glass, vec3 n, vec3 skin) {
 	float cloud = mineral_noise(stone * 4.6) - 0.5;
 	float silk = mineral_noise(stone * vec2(8.0, 17.0) + cloud) - 0.5;
 	float edge = 1.0 - smoothstep(0.0, aa + 0.02, abs(extent - 0.36));
-	vec3 enamel = glass * (1.11 - 0.54 * seam + facet * bevel * 0.81 + 0.36 * cloud + 0.21 * silk);
+	float fine = 1.0 - smoothstep(0.05, 0.16, pixel);
+	float flute = 1.0 - smoothstep(0.0, aa + 0.016, abs(extent - 0.286));
+	float ridge = sin(extent * 94.25) * (1.0 - seam);
+	float line = (flute * 0.19 + ridge * 0.073) * fine;
+	vec3 enamel = glass * (1.11 - 0.54 * seam + facet * bevel * 0.81 + 0.36 * cloud + 0.21 * silk + line);
 	enamel += glass_tint.rgb * edge * (0.15 - aa * 0.55);
 	enamel *= 1.0 - 0.38 * shade;
 	enamel += (glass_tint.rgb * 0.26 + vec3(0.24)) * thread;
@@ -53,12 +61,21 @@ vec3 scaled_glass(vec3 glass, vec3 n, vec3 skin) {
 		// Reserve the snout for the eyes and set a gold kite behind them.
 		vec2 p = n.xz;
 		enamel = mix(glass * 0.58, enamel, smoothstep(-0.46, -0.08, p.y));
+		float nose = length((vec2(abs(p.x), p.y) - vec2(0.155, -0.735)) * vec2(1.35, 1.0));
+		float nostril = 1.0 - smoothstep(0.03, 0.064 + aa, nose);
+		enamel *= 1.0 - 0.87 * nostril * fine;
+		enamel += vec3(0.19, 0.38, 0.30) * fine * exp(-abs(nose - 0.072) * 86.0);
 		float kite = abs(p.x) + abs(p.y - 0.18) * 0.68;
 		float width = clamp(fwidth(kite) * 0.5, 0.02, 0.12);
 		float setting = 1.0 - smoothstep(0.26 - width, 0.26 + width, kite);
 		vec3 gold = mix(vec3(1.0, 0.54, 0.07), vec3(1.0, 0.94, 0.49), step(p.x, 0.0));
 		gold += vec3(0.0, 0.21, 0.35) * smoothstep(0.12, 0.22, kite);
 		enamel *= 0.48 + 0.52 * smoothstep(0.26, 0.33, kite);
+		float fillet = 1.0 - smoothstep(0.0, 0.012 + width, abs(kite - 0.337));
+		enamel += vec3(0.41, 0.76, 0.54) * fillet * fine;
+		float keel = abs(p.x) - abs(p.y - 0.18) * 0.68;
+		gold *= 1.0 - 0.32 * smoothstep(-width, width, keel) * fine;
+		gold += vec3(0.31, 0.22, 0.12) * fine * exp(-abs(keel) * 84.0);
 		enamel = mix(enamel, gold, setting);
 	}
 	return mix(glass, enamel, detail);

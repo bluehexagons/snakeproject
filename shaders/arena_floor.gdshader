@@ -21,7 +21,13 @@ void fragment() {
 	vec2 edge = abs(p);
 	float long_axis = max(edge.x, edge.y);
 	float short_axis = min(edge.x, edge.y);
-	float corner = stroke(abs(long_axis - 9.94), 0.025) * smoothstep(8.7, 8.76, short_axis);
+	// Pair the long corner rule with a small engraved lozenge.
+	float corner = stroke(abs(long_axis - 9.94), 0.021) * smoothstep(8.64, 8.86, short_axis);
+	float inset = stroke(abs(long_axis - 9.83), 0.012) * smoothstep(9.14, 9.42, short_axis);
+	float lozenge = abs(edge.x - 9.94) + abs(edge.y - 9.94);
+	corner *= smoothstep(0.10, 0.16, lozenge);
+	corner = max(corner, stroke(abs(lozenge - 0.16), 0.026) + stroke(lozenge, 0.054));
+	corner = max(corner, inset * 0.68);
 	float side_marks = stroke(short_axis, 0.027)
 		* (smoothstep(9.55, 9.62, long_axis) - smoothstep(9.94, 10.00, long_axis));
 	float inlay = corner * 0.76 + side_marks * 0.58;
