@@ -6,8 +6,6 @@
 [ext_resource type="Script" path="res://scripts/menu_snake.gd" id="snake"]
 [ext_resource type="Script" path="res://scripts/sound_button.gd" id="sound"]
 [ext_resource type="Texture2D" path="res://artwork/head.svg" id="head"]
-[ext_resource type="Texture2D" path="res://artwork/corner.svg" id="corner"]
-[ext_resource type="Texture2D" path="res://artwork/dial.svg" id="dial"]
 [ext_resource type="Shader" path="res://shaders/serpent.gdshader" id="serpent"]
 [ext_resource type="Shader" path="res://shaders/coil_shadow.gdshader" id="shadow"]
 [ext_resource type="Shader" path="res://shaders/jewel.gdshader" id="polish"]
@@ -43,47 +41,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="Corners" type="Control" parent="."]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-
-[node name="TopLeft" type="TextureRect" parent="Corners"]
-offset_left = 18.0
-offset_top = 18.0
-offset_right = 130.0
-offset_bottom = 130.0
-mouse_filter = 2
-expand_mode = 1
-texture = ExtResource("corner")
-
-[node name="BottomRight" type="TextureRect" parent="Corners"]
-anchor_left = 1.0
-anchor_right = 1.0
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = -130.0
-offset_top = -130.0
-offset_right = -18.0
-offset_bottom = -18.0
-mouse_filter = 2
-flip_h = true
-flip_v = true
-expand_mode = 1
-texture = ExtResource("corner")
-
 [node name="Snake" type="Control" parent="."]
 texture_filter = 4
 mouse_filter = 2
 script = ExtResource("snake")
-
-[node name="Dial" type="TextureRect" parent="Snake"]
-offset_right = 600.0
-offset_bottom = 600.0
-mouse_filter = 2
-texture = ExtResource("dial")
-expand_mode = 1
 
 [node name="Shadow" type="MeshInstance2D" parent="Snake"]
 position = Vector2(5, 13)
@@ -121,7 +82,6 @@ theme_override_constants/separation = 16
 [node name="Title" type="TextureRect" parent="Menu"]
 texture_filter = 4
 texture = ExtResource("title")
-material = SubResource("Polish")
 expand_mode = 1
 stretch_mode = 5
 accessibility_name = "Snake 3D"

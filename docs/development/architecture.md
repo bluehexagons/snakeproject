@@ -52,7 +52,12 @@ The [glass surface shader](../../shaders/glass_surface.gdshader) uses alpha blen
 view-dependent reflections for the snake, rocks, and food. It uses procedural
 highlights without a screen texture, so moving bodies share the same shader
 under Compatibility rendering. Physics objects keep their tint and impact
-flash in per-object materials while sharing their meshes. The arena pairs
+flash in per-object materials while sharing their meshes. The head and body
+use the shader's `scales` setting to cut diamonds into the tint beneath the
+reflections. Mesh-local normals keep the head markings aligned with the eyes.
+The pattern fades where individual cuts would be too small to resolve.
+
+The arena pairs
 [etched glass tiles](../../shaders/arena_floor.gdshader) with a
 [fluted frame](../../shaders/arena_frame.gdshader) and ruby hazard rails.
 The tiles draw before the other transparent surfaces so the snake, rocks,
@@ -67,7 +72,7 @@ The [title serpent](../../scripts/menu_snake.gd) sweeps a tapered ribbon along
 a Bézier curve once at startup. Its vertex colors encode the transverse axis
 and distance along the curve. The [scale shader](../../shaders/serpent.gdshader)
 uses these to light the facets and soften fine details at the tail. The head,
-dial, lettering, icons and interface borders are layered Inkscape SVGs in
+lettering, icons and interface borders are layered Inkscape SVGs in
 [artwork](../../artwork/). Keep the view boxes when editing the paths. The
 button and panel borders use nine-slice margins to preserve their corners.
 

@@ -61,7 +61,6 @@ func _refresh_actions() -> void:
 func _layout() -> void:
 	wide = size.x > size.y * 1.13 and size.x >= 550
 	var width := clampf(size.x * 0.405 if wide else size.x - 40, 274, 590 if wide else 430)
-	$Corners.visible = wide and size.y > 570.0 and size.x > 920.0
 	var short := size.y < 530
 	menu.add_theme_constant_override("separation", 9 if short else 20)
 	actions.add_theme_constant_override("separation", 10 if short else 15)
@@ -79,11 +78,11 @@ func _position_menu() -> void:
 	var fit := minf(1.0, (size.y - (32 if wide else 84)) / menu.size.y)
 	menu.scale = Vector2.ONE * fit
 	var extent := menu.size * fit
-	var center := Vector2(size.x * 0.275, size.y * 0.5)
-	var art_area := Rect2(size.x * 0.48, size.y * 0.064, size.x * 0.49, size.y * 0.872)
+	var center := Vector2(size.x * 0.294, size.y * 0.5)
+	var art_area := Rect2(size.x * 0.49, size.y * 0.095, size.x * 0.44, size.y * 0.81)
 	if not wide:
 		var room := size.y - extent.y - 46
-		var height := minf(room, size.x * 0.78)
+		var height := minf(room, size.x * 0.72)
 		if height < 135:
 			height = 0
 		center = Vector2(size.x * 0.5, (size.y + height - 20) * 0.5 if height else (size.y + 60) * 0.5)

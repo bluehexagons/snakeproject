@@ -170,7 +170,7 @@ func _draw() -> void:
 	var pixels_per_unit := get_viewport_rect().size.y / camera.size
 	var center := camera.unproject_position(player.get_global_transform_interpolated().origin)
 	var radius := maxf(7.0, pixels_per_unit * 0.45)
-	var color := Color("80f6ff")
+	var color := Color("9affed")
 	if player.stuck_elapsed >= Player.STUCK_WARNING_START:
 		color = Color("ff9567")
 	elif player.pickup_speed_bonus >= Player.ROCK_SHATTER_MIN_BOOST:

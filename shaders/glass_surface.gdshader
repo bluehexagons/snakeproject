@@ -7,11 +7,45 @@ uniform float glow_strength = 0.3;
 uniform float opacity : hint_range(0.0, 1.0) = 0.52;
 uniform float impact : hint_range(0.0, 1.0) = 0.0;
 
+uniform int scales : hint_enum("None", "Body", "Head") = 0;
+
+varying vec3 local_normal;
+
+void vertex() {
+	local_normal = NORMAL;
+}
+
+// Cut a few broad diamonds beneath the polished surface. Projecting from
+// the local crown keeps the pattern centered as the head turns and grows.
+vec3 scaled_glass(vec3 glass, vec3 n) {
+	vec2 p = n.xz;
+	vec2 grid = vec2(p.x + p.y, p.x - p.y) * 1.38;
+	vec2 cut = grid - floor(grid + 0.5);
+	float extent = max(abs(cut.x), abs(cut.y));
+	float bevel = abs(cut.x) > abs(cut.y) ? cut.x : -cut.y;
+	float pixel = max(fwidth(grid.x), fwidth(grid.y));
+	float aa = clamp(pixel * 0.5, 0.02, 0.19);
+	float seam = smoothstep(0.43 - aa, 0.43 + aa, extent);
+	float facet = smoothstep(0.18 - aa, 0.18 + aa, extent);
+	float detail = smoothstep(0.26, 0.72, n.y) * (1.0 - smoothstep(0.32, 0.72, pixel));
+	vec3 enamel = glass * (1.18 - 0.50 * seam + facet * bevel * 0.72);
+	if (scales == 2) {
+		// Reserve the snout for the eyes and set a gold kite behind them.
+		enamel = mix(glass * 0.58, enamel, smoothstep(-0.46, -0.08, p.y));
+		float kite = abs(p.x) + abs(p.y - 0.18) * 0.68;
+		float width = clamp(fwidth(kite) * 0.5, 0.02, 0.12);
+		float setting = 1.0 - smoothstep(0.26 - width, 0.26 + width, kite);
+		vec3 gold = mix(vec3(1.0, 0.58, 0.09), vec3(1.0, 0.97, 0.64), step(p.x, 0.0));
+		enamel = mix(enamel, gold, setting);
+	}
+	return mix(glass, enamel, detail);
+}
+
 void fragment() {
 	vec3 normal = normalize(NORMAL);
 	vec3 view = normalize(VIEW);
 	float facing = max(dot(normal, view), 0.0);
-	float rim = pow(1.0 - facing, 2.2);
+	float rim = pow(max(0.0, 1.0 - facing), 2.2);
 	vec3 reflection = mat3(INV_VIEW_MATRIX) * reflect(-view, normal);
 
 	// Align the glass highlights with the studio sky in world space.
@@ -26,6 +60,9 @@ void fragment() {
 	vec3 ice = vec3(0.72, 0.97, 0.94);
 	vec3 glass = glass_tint.rgb * (0.25 + bevel * 0.53 + 0.32 * return_light)
 		+ glow_tint.rgb * glow_strength * (0.17 + rim * 0.25);
+	if (scales != 0) {
+		glass = scaled_glass(glass, normalize(local_normal));
+	}
 	glass = mix(glass, mix(glass_tint.rgb, ice, 0.37), rim * 0.84);
 	glass += vec3(1.0, 0.91, 0.77) * key * 0.79 + ice * fill * 0.38;
 	glass += ice * ribbon * (0.14 + 0.38 * bevel) + glass_tint.rgb * rim * 0.34;

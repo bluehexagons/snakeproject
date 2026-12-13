@@ -9,8 +9,8 @@ signal player_lost(reason: Loss)
 
 enum Loss { WALL, ROCK, BODY, STUCK, FALL }
 
-const BASE_COLOR = Color(0.10, 0.74, 1.0)
-const BASE_EMISSION = Color(0.08, 0.76, 1.0)
+const BASE_COLOR = Color(0.08, 0.94, 0.83)
+const BASE_EMISSION = Color(0.07, 0.89, 0.87)
 const STUCK_WARNING_COLOR = Color(0.55, 0.55, 0.55)
 const STUCK_DANGER_COLOR = Color(1.0, 0.2, 0.2)
 const STUCK_MIN_SPEED = 1.5

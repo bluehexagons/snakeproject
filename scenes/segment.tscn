@@ -7,8 +7,9 @@
 
 [sub_resource type="ShaderMaterial" id="GlassMaterial"]
 shader = ExtResource("glass_shader")
-shader_parameter/glass_tint = Color(0.3, 0.8, 1.0, 1)
-shader_parameter/glow_tint = Color(0.3, 0.8, 1.0, 1)
+shader_parameter/scales = 1
+shader_parameter/glass_tint = Color(0.06, 0.86, 0.72, 1)
+shader_parameter/glow_tint = Color(0.06, 0.86, 0.72, 1)
 shader_parameter/glow_strength = 0.4
 shader_parameter/opacity = 0.74
 
