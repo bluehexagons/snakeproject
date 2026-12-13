@@ -26,6 +26,13 @@ Esc / Start to pause · F / Y for camera"""
 var return_focus: Button
 var wide: bool
 
+# Small, irregular gusts leave silence between phrases. Use a separate
+# random sequence so listening on the menu never changes an arena layout.
+const WIND_NOTES := [-5, 0, 2, 4, 7, 9, 12]
+var wind := RandomNumberGenerator.new()
+var wind_index := 0
+var notes_left := 0
+
 func _ready() -> void:
 	resized.connect(_layout)
 	$Menu/Actions/Quit.visible = not OS.has_feature("web")
@@ -42,6 +49,21 @@ func _ready() -> void:
 	_refresh_actions()
 	_layout()
 	_focus_default.call_deferred()
+	$Wind.timeout.connect(_wind_chime)
+	$Wind.start(3.5)
+
+func _wind_chime() -> void:
+	if menu.visible and get_window().has_focus() and SoundFx.can_autoplay and not SoundFx.muted:
+		if notes_left == 0:
+			notes_left = wind.randi_range(2, 4)
+			wind_index = wind.randi_range(0, 3)
+		else:
+			wind_index = (wind_index + wind.randi_range(1, 3)) % WIND_NOTES.size()
+		SoundFx.play(SoundFx.Cue.WIND, wind.randf_range(0.16, 0.28), WIND_NOTES[wind_index])
+		notes_left -= 1
+	else:
+		notes_left = 0
+	$Wind.start(wind.randf_range(0.13, 0.61) if notes_left else wind.randf_range(11.0, 23.0))
 
 func _focus_default() -> void:
 	_refresh_actions()
@@ -112,6 +134,7 @@ func on_new_game_pressed() -> void:
 			"Starting a new game will erase your saved run with %d points. Your best score will stay." % save.score)
 
 func _open_dialog(source: Button, heading: String, message: String) -> void:
+	SoundFx.play(SoundFx.Cue.UI, 0.45, 4)
 	return_focus = source
 	content.get_node("Heading").text = heading
 	content.get_node("Text").text = message
@@ -124,6 +147,7 @@ func _open_dialog(source: Button, heading: String, message: String) -> void:
 	_center_dialog()
 
 func _close_dialog() -> void:
+	SoundFx.play(SoundFx.Cue.UI, 0.41, -3)
 	$Overlay.hide()
 	menu.show()
 	$Sound.show()

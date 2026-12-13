@@ -138,7 +138,7 @@ func _update_stuck(delta: float) -> void:
 			var was_warned := stuck_elapsed >= STUCK_WARNING_START
 			stuck_elapsed += sample_duration
 			if not was_warned and stuck_elapsed >= STUCK_WARNING_START:
-				SoundFx.play(SoundFx.Cue.WARNING, 0.61)
+				SoundFx.play(SoundFx.Cue.WARNING, 0.82)
 		motion_sample_elapsed = 0.0
 	if stuck_elapsed + 0.000001 >= STUCK_TIMEOUT:
 		lose(Loss.STUCK)

@@ -31,12 +31,12 @@ func is_transitioning() -> bool:
 
 func open_arena(resume: bool) -> void:
 	var status := "Restoring your run…" if resume else "Preparing the arena…"
-	_change_scene(ARENA_PATH, status, not resume, 1.12 if resume else 1.27)
+	_change_scene(ARENA_PATH, status, not resume)
 
 func open_main_menu() -> void:
-	_change_scene(MENU_PATH, "Returning to the main menu…", false, 0.89)
+	_change_scene(MENU_PATH, "Returning to the main menu…", false)
 
-func _change_scene(path: String, status: String, clear_save: bool, cue_pitch: float) -> void:
+func _change_scene(path: String, status: String, clear_save: bool) -> void:
 	if is_transitioning():
 		return
 
@@ -55,7 +55,10 @@ func _change_scene(path: String, status: String, clear_save: bool, cue_pitch: fl
 	screen.modulate.a = 0.0
 	screen.show()
 	_fit_panel()
-	SoundFx.play(SoundFx.Cue.UI, 0.53, cue_pitch)
+	if path == ARENA_PATH:
+		SoundFx.play(SoundFx.Cue.BREEZE, 0.70 if clear_save else 0.54)
+	else:
+		SoundFx.play(SoundFx.Cue.WIND, 0.54, -5)
 
 	await _fade_screen(1.0, COVER_DURATION)
 	var covered_at := Time.get_ticks_msec()
@@ -120,6 +123,7 @@ func _show_error(message: String) -> void:
 	back_button.grab_focus()
 
 func _dismiss_error() -> void:
+	SoundFx.play(SoundFx.Cue.UI, 0.45, -5)
 	# Keep input blocked while the recovery screen fades away.
 	back_button.hide()
 	await _fade_screen(0.0, COVER_DURATION)

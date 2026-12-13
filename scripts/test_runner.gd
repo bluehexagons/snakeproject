@@ -67,6 +67,8 @@ func run() -> void:
 		failed = true
 	if not _check_corrupt_primary():
 		failed = true
+	if not _check_chimes():
+		failed = true
 	if not _check_impact_audio():
 		failed = true
 
@@ -173,6 +175,9 @@ func run() -> void:
 		get_tree().quit(1)
 		return
 
+	# Release the long stereo tails before the audio driver shuts down.
+	SoundFx.stop_all()
+	await get_tree().create_timer(0.12, true, false, true).timeout
 	print("Smoke test passed")
 	get_tree().quit(0)
 
@@ -292,6 +297,46 @@ func _check_arena_loading() -> bool:
 	await tree.process_frame
 	return true
 
+
+func _check_chimes() -> bool:
+	for cue in SoundFx.Cue.values():
+		var clip: AudioStreamWAV = SoundFx._clips[cue]
+		var pcm := clip.data
+		if not clip.stereo or clip.format != AudioStreamWAV.FORMAT_16_BITS or pcm.is_empty() or pcm.size() % 4 != 0:
+			push_error("Invalid stereo chime for %s" % SoundFx.Cue.keys()[cue])
+			return false
+		if pcm.decode_u32(0) != 0 or pcm.decode_u32(pcm.size() - 4) != 0:
+			push_error("Chime did not fade to silence")
+			return false
+
+	# The pickup's last oscillator ends at 1.1s. Its remaining sound
+	# should come from the room, with different returns in each ear.
+	var pickup: AudioStreamWAV = SoundFx._clips[SoundFx.Cue.PICKUP]
+	var data := pickup.data
+	var width := 0
+	for i in range(roundi(pickup.mix_rate * 1.2) * 4, data.size(), 64):
+		width = maxi(width, absi(data.decode_s16(i) - data.decode_s16(i + 2)))
+	if width < 32:
+		push_error("The pickup lost its stereo echo")
+		return false
+
+	for voice in SoundFx._cue_voices:
+		SoundFx.play(SoundFx.Cue.PICKUP)
+	SoundFx.play(SoundFx.Cue.WARNING)
+	var warning := SoundFx._alert.playing and SoundFx._alert.stream == SoundFx._clips[SoundFx.Cue.WARNING]
+	SoundFx.play(SoundFx.Cue.LOSS)
+	var loss := SoundFx._alert.playing and SoundFx._alert.stream == SoundFx._clips[SoundFx.Cue.LOSS]
+	SoundFx.play(SoundFx.Cue.BODY_TAP)
+	SoundFx.set_muted(true)
+	SoundFx.play(SoundFx.Cue.WIND)
+	var quiet := not SoundFx._alert.playing
+	for voice in SoundFx._cue_voices + SoundFx._impact_voices:
+		quiet = quiet and not voice.playing
+	SoundFx.set_muted(false)
+	if not warning or not loss or not quiet:
+		push_error("Alert priority or immediate muting failed in a busy mix")
+		return false
+	return true
 
 func _check_impact_audio() -> bool:
 	var body := Node.new()

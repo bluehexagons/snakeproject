@@ -202,6 +202,9 @@ func run() -> void:
 	_check_covered_food_refill()
 	_check_body_spawn_clearance()
 	await _check_device_controls()
+	# Release the long stereo tails before the audio driver shuts down.
+	SoundFx.stop_all()
+	await get_tree().create_timer(0.12, true, false, true).timeout
 	print("Gameplay regression: max link %.3f, max tail step %.3f" % [max_link, max_step])
 	if not failed:
 		print("Gameplay regression passed")

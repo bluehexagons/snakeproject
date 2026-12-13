@@ -22,6 +22,9 @@ anchor_bottom = 1.0
 theme = ExtResource("2_theme")
 script = ExtResource("1_script")
 
+[node name="Wind" type="Timer" parent="."]
+one_shot = true
+
 [node name="Snake" parent="." instance=ExtResource("snake")]
 
 [node name="Menu" type="VBoxContainer" parent="."]

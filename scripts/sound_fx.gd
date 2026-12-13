@@ -1,20 +1,26 @@
 extends Node
 
-enum Cue { PICKUP, BODY_TAP, ROCK_TAP, SHATTER, WARNING, LOSS, UI }
+enum Cue { PICKUP, BODY_TAP, ROCK_TAP, SHATTER, WARNING, LOSS, UI, BREEZE, WIND }
 
-const SAMPLE_RATE = 32000
 const IMPACT_VOICES = 3
-const CUE_VOICES = 7
-const VOICE_GAIN = 0.11
+const CUE_VOICES = 5
+const VOICE_GAIN = 0.145
+const IMPACT_GAIN = 0.05
 const MIN_IMPACT_IMPULSE = 0.72
 const CONTACT_COOLDOWN_FRAMES = 9
-const PICKUP_SCALE = [0, 2, 4, 7, 9]
+const PICKUP_SCALE = [0, 2, 4, 7, 9, 12, 9, 7, 4, 2]
+# Both impact instruments are tuned to A. Heavier contacts strike lower
+# notes of the same D major pentatonic scale as the pickups.
+const IMPACT_STEPS = [5, 2, 0, -3, -5, -7]
 
 var muted := false
+var can_autoplay := not OS.has_feature("web")
 var _settings_path: String
 var _clips: Dictionary[Cue, AudioStreamWAV]
 var _impact_voices: Array[AudioStreamPlayer] = []
 var _cue_voices: Array[AudioStreamPlayer] = []
+var _alert := AudioStreamPlayer.new()
+var _last_shatter_frame := -1
 var _recent_impacts: Dictionary[String, int]
 var _prune_at_frame: int = 0
 var _last_pickup_frame: int = -1
@@ -30,17 +36,18 @@ func _ready() -> void:
 		muted = settings.get_value("sound", "muted", false) == true
 	_random.randomize()
 	# Cache PCM clips so impacts only need to schedule a voice during play.
-	_clips = {
-		Cue.PICKUP: _chime([523.25, 783.99], 0.36, 0.9, 0.045),
-		Cue.BODY_TAP: _chime([440.0], 0.18, 0.72),
-		Cue.ROCK_TAP: _chime([261.63], 0.25, 0.96),
-		Cue.SHATTER: _chime([392.0, 587.33, 1046.5], 0.47, 1.4, 0.024),
-		Cue.WARNING: _chime([659.25, 622.25], 0.32, 0.52, 0.095),
-		Cue.LOSS: _chime([659.25, 523.25, 349.23], 0.73, 0.86, 0.108),
-		Cue.UI: _chime([880.0], 0.135, 0.45),
-	}
+	_clips = _make_clips()
 	_impact_voices = _make_voices(IMPACT_VOICES)
 	_cue_voices = _make_voices(CUE_VOICES)
+	add_child(_alert)
+	set_process_input(not can_autoplay)
+
+func _input(event: InputEvent) -> void:
+	# A suspended Web Audio context can queue an entire idle phrase and
+	# then release all its notes at once on the first user gesture.
+	if event.is_pressed():
+		can_autoplay = true
+		set_process_input(false)
 
 func _make_voices(count: int) -> Array[AudioStreamPlayer]:
 	var voices: Array[AudioStreamPlayer] = []
@@ -50,31 +57,61 @@ func _make_voices(count: int) -> Array[AudioStreamPlayer]:
 		voices.append(voice)
 	return voices
 
+func stop_all() -> void:
+	_pending_impact_strength = 0.0
+	_alert.stop()
+	for voice in _impact_voices + _cue_voices:
+		voice.stop()
+
 func set_muted(value: bool) -> void:
 	muted = value
 	if muted:
-		for voice in _impact_voices + _cue_voices:
-			voice.stop()
+		stop_all()
 	var settings := ConfigFile.new()
 	settings.set_value("sound", "muted", muted)
 	if settings.save(_settings_path) != OK:
 		push_warning("Unable to save sound preference")
 
-func play(cue: Cue, gain: float = 1.0, pitch_scale: float = 1.0) -> void:
+func play(cue: Cue, gain: float = 1.0, semitones: int = 0) -> void:
 	if muted or gain <= 0.0:
 		return
-	var voices := _impact_voices if cue in [Cue.BODY_TAP, Cue.ROCK_TAP] else _cue_voices
-	var voice := voices[0]
-	for candidate in voices:
-		if not candidate.playing:
-			voice = candidate
-			break
-	if voice.playing and cue not in [Cue.LOSS, Cue.SHATTER]:
-		return
+	var impact := cue == Cue.BODY_TAP or cue == Cue.ROCK_TAP
+	var voice: AudioStreamPlayer
+	if cue == Cue.LOSS or cue == Cue.WARNING:
+		# A chain of segments hitting the rail should ring once, even if
+		# pickups and shatters have filled every other channel.
+		if cue == Cue.WARNING and _alert.playing and _alert.volume_linear >= gain * VOICE_GAIN - 0.001:
+			return
+		voice = _alert
+	else:
+		if cue == Cue.SHATTER:
+			var frame := Engine.get_physics_frames()
+			if frame == _last_shatter_frame:
+				return
+			_last_shatter_frame = frame
+		voice = _available_voice(_impact_voices if impact else _cue_voices, impact)
+		if not voice:
+			return
+
 	voice.stream = _clips[cue]
-	voice.volume_linear = clampf(gain, 0.0, 1.0) * VOICE_GAIN
-	voice.pitch_scale = clampf(pitch_scale, 0.55, 1.8)
+	voice.volume_linear = clampf(gain, 0.0, 1.0) * (IMPACT_GAIN if impact else VOICE_GAIN)
+	voice.pitch_scale = pow(2.0, semitones / 12.0)
+	if impact:
+		voice.pitch_scale *= _random.randf_range(0.995, 1.005)
 	voice.play()
+
+func _available_voice(voices: Array[AudioStreamPlayer], impact: bool) -> AudioStreamPlayer:
+	for voice in voices:
+		if not voice.playing:
+			return voice
+	if impact:
+		return null
+	# Reclaim a fading tail before cutting into a fresh attack.
+	var oldest := voices[0]
+	for voice in voices:
+		if voice.get_playback_position() > oldest.get_playback_position():
+			oldest = voice
+	return oldest
 
 func pickup(total_eaten: int) -> void:
 	var frame := Engine.get_physics_frames()
@@ -82,9 +119,11 @@ func pickup(total_eaten: int) -> void:
 		return
 	_last_pickup_frame = frame
 	var semitones: int = PICKUP_SCALE[posmod(total_eaten - 1, PICKUP_SCALE.size())]
-	play(Cue.PICKUP, 0.88, pow(2.0, semitones / 12.0))
+	play(Cue.PICKUP, 0.88, semitones)
 
 func queue_impact(body: Node, other: Node, impulse: float) -> void:
+	if muted:
+		return
 	var barrier := other.is_in_group("barrier")
 	var dynamic := other.is_in_group("physics_object")
 	var minimum := MIN_IMPACT_IMPULSE if dynamic or barrier else 1.50
@@ -111,8 +150,8 @@ func queue_impact(body: Node, other: Node, impulse: float) -> void:
 
 func _process(_delta: float) -> void:
 	if _pending_impact_strength > 0.0:
-		var pitch := lerpf(1.24, 0.79, _pending_impact_strength) * _random.randf_range(0.96, 1.04)
-		play(_pending_impact_cue, _pending_impact_strength, pitch)
+		var step := roundi(_pending_impact_strength * (IMPACT_STEPS.size() - 1))
+		play(_pending_impact_cue, _pending_impact_strength, IMPACT_STEPS[step])
 		_pending_impact_strength = 0.0
 
 	var frame := Engine.get_physics_frames()
@@ -122,28 +161,43 @@ func _process(_delta: float) -> void:
 				_recent_impacts.erase(pair)
 		_prune_at_frame = frame + 60
 
-static func _chime(notes: PackedFloat32Array, duration: float, brightness: float, spacing: float = 0.0) -> AudioStreamWAV:
-	var frames := roundi(SAMPLE_RATE * duration)
-	var samples := PackedByteArray()
-	samples.resize(frames * 2)
-	var note_gain := 0.85 / sqrt(notes.size())
-	for frame in frames:
-		var time := float(frame) / SAMPLE_RATE
-		var value := 0.0
-		for index in notes.size():
-			var age := time - spacing * index
-			if age <= 0.0:
-				break
-			var phase := TAU * notes[index] * age
-			var body := sin(phase) * exp(-age * 5.0 / duration) + 0.23 * sin(phase * 2.01) * exp(-age * 25.0)
-			# Inharmonic partials die out quickly, leaving a tuned bell tone.
-			var glass := 0.43 * sin(phase * 2.76) * exp(-age * 42.0) + 0.19 * sin(phase * 5.41) * exp(-age * 72.0)
-			value += (body + brightness * glass) * smoothstep(0.0, 0.004, age)
-		var tail := smoothstep(0.0, 0.035, duration - time)
-		samples.encode_s16(frame * 2, roundi(tanh(value * note_gain) * tail * 32767.0))
-
-	var clip := AudioStreamWAV.new()
-	clip.format = AudioStreamWAV.FORMAT_16_BITS
-	clip.mix_rate = SAMPLE_RATE
-	clip.data = samples
-	return clip
+func _make_clips() -> Dictionary[Cue, AudioStreamWAV]:
+	# Independent onsets give each phrase a little swing. The pickup's
+	# answering octave stays in key as the whole clip moves up the scale.
+	return {
+		Cue.PICKUP: GlassChime.new(1.95)
+			.strike(0, 0.0, 0.95, -0.21)
+			.strike(12, 0.108, 0.40, 0.50, 0.76, 0.78).render(1.06),
+		Cue.BODY_TAP: GlassChime.new(0.62)
+			.strike(7, 0.0, 0.86, -0.16, 0.24, 1.32).render(0.54),
+		Cue.ROCK_TAP: GlassChime.new(0.73)
+			.strike(-5, 0.0, 0.86, 0.18, 0.33, 0.64)
+			.strike(-17, 0.005, 0.39, 0.0, 0.13, 0.21).render(0.51),
+		Cue.SHATTER: GlassChime.new(2.16)
+			.strike(-12, 0.0, 0.91, -0.1, 0.70, 1.62)
+			.strike(7, 0.018, 0.61, 0.4, 0.56, 1.4)
+			.strike(14, 0.064, 0.39, -0.65, 0.43)
+			.strike(4, 0.129, 0.43, 0.57, 0.81)
+			.strike(12, 0.221, 0.30, -0.12, 0.85)
+			.strike(19, 0.318, 0.19, -0.51, 0.36, 1.48)
+			.strike(9, 0.476, 0.16, 0.59, 0.58).render(),
+		Cue.WARNING: GlassChime.new(1.03)
+			.strike(4, 0.0, 0.94, 0.0, 0.18, 1.34)
+			.strike(4, 0.109, 0.84, 0.0, 0.17, 1.34)
+			.strike(2, 0.278, 1.0, 0.0, 0.52).render(0.43),
+		Cue.LOSS: GlassChime.new(3.22)
+			.strike(2, 0.0, 0.67, 0.33, 1.06, 0.70)
+			.strike(-3, 0.183, 0.70, -0.42, 1.05, 0.69)
+			.strike(-5, 0.419, 0.65, 0.28, 1.42, 0.62)
+			.strike(-12, 0.733, 0.80, -0.1, 1.93, 0.44).render(),
+		Cue.UI: GlassChime.new(0.95)
+			.strike(0, 0.0, 0.80, 0.0, 0.38, 0.71).render(0.72),
+		Cue.WIND: GlassChime.new(2.75)
+			.strike(0, 0.0, 0.8, -0.18, 1.73, 0.72).render(1.12),
+		Cue.BREEZE: GlassChime.new(3.58)
+			.strike(-5, 0.0, 0.73, -0.57, 1.58, 0.64)
+			.strike(2, 0.172, 0.51, -0.21, 1.29, 0.78)
+			.strike(7, 0.283, 0.43, 0.48, 1.09, 0.77)
+			.strike(12, 0.527, 0.40, 0.62, 1.36, 0.67)
+			.strike(4, 0.957, 0.42, -0.31, 1.59, 0.72).render(1.12),
+	}

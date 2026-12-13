@@ -41,8 +41,15 @@ and fades into the main menu once the canvas is ready.
   [Rock](../../scripts/rock.gd) handles falling, landing, and shattering.
   Both share collision feedback and rigid-body behavior with
   [PhysicsObject](../../scripts/physics_object.gd).
-- [SoundFx](../../scripts/sound_fx.gd) synthesizes and caches clips and limits
-  simultaneous voices. [DebugTelemetry](../../scripts/debug_telemetry.gd)
+- [SoundFx](../../scripts/sound_fx.gd) builds a stereo sound bank at launch.
+  [GlassChime](../../scripts/glass_chime.gd) layers detuned partials and
+  short-lived glass overtones, then renders filtered echoes and diffusion
+  into the PCM. This keeps the room sound on Web sample playback and lets
+  mute stop the tails. Pickups and impacts follow a D major pentatonic
+  scale. Impacts have a limited voice pool, and warnings and loss share
+  a reserved voice. The title menu plays occasional wind chimes while
+  focused. On Web these wait for input to unlock audio.
+- [DebugTelemetry](../../scripts/debug_telemetry.gd)
   samples body state and aggregates contacts in
   [Web debug builds](testing.md#web-physics-traces).
 

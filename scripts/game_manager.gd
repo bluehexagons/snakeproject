@@ -104,7 +104,7 @@ func _on_pause_requested() -> void:
 
 func _toggle_camera() -> void:
 	camera.toggle_view()
-	SoundFx.play(SoundFx.Cue.UI, 0.39, 1.20)
+	SoundFx.play(SoundFx.Cue.UI, 0.44, 9 if camera.is_third_person else 4)
 
 func toggle_gameplay_pause() -> void:
 	if session_mode not in [SessionMode.PLAYING, SessionMode.QUICK_PAUSED]:
@@ -124,7 +124,7 @@ func toggle_pause(play_cue: bool = false) -> void:
 	_set_session_mode(next)
 
 func _play_pause_cue(paused: bool) -> void:
-	SoundFx.play(SoundFx.Cue.UI, 0.48, 0.81 if paused else 1.12)
+	SoundFx.play(SoundFx.Cue.UI, 0.49, -5 if paused else 7)
 
 func _set_session_mode(next: SessionMode) -> void:
 	if next == session_mode:
