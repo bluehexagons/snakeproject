@@ -168,6 +168,26 @@ func run() -> void:
 	print("Smoke test passed")
 	get_tree().quit(0)
 
+func _check_menu_snake(snake: Node3D) -> bool:
+	if snake.chain.size() < 3 or snake.chain[1].get_active_material(0) == snake.chain[2].get_active_material(0):
+		push_error("Menu beads need independent rolling materials")
+		return false
+	if not snake.find_children("*", "CollisionObject3D", true, false).is_empty():
+		push_error("The menu loaded gameplay colliders with the artwork")
+		return false
+	# Check adjacent spheres throughout the idle cycle, including both extremes.
+	for step in 32:
+		snake._pose(TAU * step / (32.0 * snake.IDLE_RATE))
+		var previous: RollingGlass = snake.head
+		for index in range(1, snake.chain.size()):
+			var bead: RollingGlass = snake.chain[index]
+			var clearance := previous.radius * previous.scale.x + bead.radius * bead.scale.x
+			if previous.position.distance_to(bead.position) < clearance:
+				push_error("Menu bead %d intersects its neighbor" % index)
+				return false
+			previous = bead
+	return true
+
 func _check_arena_loading() -> bool:
 	var tree := get_tree()
 	# Keep the runner in the tree while the game's entry points change scenes.
@@ -178,6 +198,8 @@ func _check_arena_loading() -> bool:
 	await tree.scene_changed
 	await tree.process_frame
 	var menu := tree.current_scene
+	if not _check_menu_snake(menu.snake):
+		return false
 	menu.help_button.pressed.emit()
 	if not menu.back_button.has_focus() or menu.new_game_button.is_visible_in_tree():
 		push_error("The guide did not take menu focus")

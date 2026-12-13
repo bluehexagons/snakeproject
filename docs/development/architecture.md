@@ -71,11 +71,15 @@ reflections. The warm key light casts shadows from the rail and low-poly
 proxies attached to the glass bodies. This lets the bodies stay translucent
 while their silhouettes can still anchor them to the floor.
 
-The [title serpent](../../scripts/menu_snake.gd) sweeps a tapered ribbon along
-a Bézier curve once at startup. Its vertex colors encode the transverse axis
-and distance along the curve. The [scale shader](../../shaders/serpent.gdshader)
-uses these to light the facets and soften fine details at the tail. The head,
-lettering, icons and interface borders are layered Inkscape SVGs in
+The [main menu](../../scenes/menu_snake.tscn) uses the arena's
+[head](../../scenes/snake_head.tscn), [body](../../scenes/snake_bead.tscn)
+and [pickup](../../scenes/pickup_gem.tscn) visual scenes. Collision shapes,
+steering and scoring stay on the gameplay parents. The
+[menu animation](../../scripts/menu_snake.gd) spaces the beads by distance
+along an S curve and aims the head at the gold gem. Each bead has its own
+rolling material. The menu and arena floors share the
+[etched tile shader functions](../../shaders/glass_tiles.gdshaderinc).
+The lettering, icons and interface borders are layered Inkscape SVGs in
 [artwork](../../artwork/). Keep the view boxes when editing the paths. The
 button and panel borders use nine-slice margins to preserve their corners.
 

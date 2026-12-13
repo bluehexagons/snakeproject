@@ -19,7 +19,7 @@ Esc / Start to pause · F / Y for camera"""
 @onready var continue_button: Button = $Menu/Actions/Continue
 @onready var new_game_button: Button = $Menu/Actions/NewGame
 @onready var help_button: Button = $Menu/Actions/Help
-@onready var snake: Control = $Snake
+@onready var snake: Node3D = $Snake
 @onready var dialog: PanelContainer = $Overlay/Dialog
 @onready var content: VBoxContainer = $Overlay/Dialog/Padding/Content
 @onready var back_button: Button = $Overlay/Dialog/Padding/Content/Back
@@ -88,10 +88,7 @@ func _position_menu() -> void:
 		center = Vector2(size.x * 0.5, (size.y + height - 20) * 0.5 if height else (size.y + 60) * 0.5)
 		art_area = Rect2(0, center.y - extent.y * 0.5 - height - 8, size.x, height)
 	menu.position = (center - extent * 0.5).round()
-	var art_fit: Vector2 = art_area.size / snake.ART_SIZE
-	snake.visible = wide or art_area.size.y > 130
-	snake.scale = Vector2.ONE * minf(art_fit.x, art_fit.y)
-	snake.position = art_area.get_center() - snake.scale * snake.ART_SIZE * 0.5
+	snake.fit_area(art_area, size)
 	$Version.visible = size.y > 500
 
 func _center_dialog() -> void:

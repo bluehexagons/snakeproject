@@ -1,0 +1,82 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/rolling_glass.gd" id="rolling"]
+[ext_resource type="Shader" path="res://shaders/glass_surface.gdshader" id="glass_shader"]
+
+[ext_resource type="SphereMesh" path="res://resources/glass_shadow_mesh.tres" id="shadow_mesh"]
+
+[sub_resource type="ShaderMaterial" id="GlassMaterial"]
+shader = ExtResource("glass_shader")
+shader_parameter/scales = 2
+shader_parameter/glass_tint = Color(0.08, 0.94, 0.83, 1)
+shader_parameter/glow_tint = Color(0.07, 0.89, 0.87, 1)
+shader_parameter/glow_strength = 0.6
+shader_parameter/opacity = 0.94
+
+[sub_resource type="SphereMesh" id="SphereMesh_1"]
+material = SubResource("GlassMaterial")
+radius = 0.4
+height = 0.8
+
+[sub_resource type="StandardMaterial3D" id="EyeMaterial"]
+shading_mode = 0
+albedo_color = Color(1.0, 0.86, 0.47, 1)
+
+[sub_resource type="SphereMesh" id="EyeMesh"]
+material = SubResource("EyeMaterial")
+radius = 0.066
+height = 0.132
+radial_segments = 12
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="PupilMaterial"]
+shading_mode = 0
+albedo_color = Color(0.019, 0.055, 0.1, 1)
+
+[sub_resource type="SphereMesh" id="PupilMesh"]
+material = SubResource("PupilMaterial")
+radius = 0.035
+height = 0.07
+radial_segments = 12
+rings = 6
+
+[node name="SnakeHead" type="MeshInstance3D"]
+cast_shadow = 0
+mesh = SubResource("SphereMesh_1")
+script = ExtResource("rolling")
+
+[node name="ShadowCaster" type="MeshInstance3D" parent="."]
+scale = Vector3(1.13, 1.13, 1.13)
+cast_shadow = 3
+gi_mode = 0
+mesh = ExtResource("shadow_mesh")
+
+[node name="LeftEye" type="Node3D" parent="."]
+position = Vector3(-0.159, 0.335, -0.156)
+rotation = Vector3(-0.43, -0.38, 0.42)
+
+[node name="White" type="MeshInstance3D" parent="LeftEye"]
+scale = Vector3(1.29, 0.48, 1.99)
+cast_shadow = 0
+mesh = SubResource("EyeMesh")
+
+[node name="Pupil" type="MeshInstance3D" parent="LeftEye"]
+position = Vector3(0, 0.032, -0.004)
+scale = Vector3(0.98, 0.46, 2.66)
+cast_shadow = 0
+mesh = SubResource("PupilMesh")
+
+[node name="RightEye" type="Node3D" parent="."]
+position = Vector3(0.159, 0.335, -0.156)
+rotation = Vector3(-0.43, 0.38, -0.42)
+
+[node name="White" type="MeshInstance3D" parent="RightEye"]
+scale = Vector3(1.29, 0.48, 1.99)
+cast_shadow = 0
+mesh = SubResource("EyeMesh")
+
+[node name="Pupil" type="MeshInstance3D" parent="RightEye"]
+position = Vector3(0, 0.032, -0.004)
+scale = Vector3(0.98, 0.46, 2.66)
+cast_shadow = 0
+mesh = SubResource("PupilMesh")

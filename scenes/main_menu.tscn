@@ -2,30 +2,12 @@
 
 [ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_script"]
 [ext_resource type="Theme" path="res://resources/arena_theme.tres" id="2_theme"]
-[ext_resource type="Shader" path="res://shaders/menu_backdrop.gdshader" id="3_backdrop"]
-[ext_resource type="Script" path="res://scripts/menu_snake.gd" id="snake"]
+[ext_resource type="PackedScene" path="res://scenes/menu_snake.tscn" id="snake"]
 [ext_resource type="Script" path="res://scripts/sound_button.gd" id="sound"]
-[ext_resource type="Texture2D" path="res://artwork/head.svg" id="head"]
-[ext_resource type="Shader" path="res://shaders/serpent.gdshader" id="serpent"]
-[ext_resource type="Shader" path="res://shaders/coil_shadow.gdshader" id="shadow"]
-[ext_resource type="Shader" path="res://shaders/jewel.gdshader" id="polish"]
-[ext_resource type="Texture2D" path="res://artwork/gem.svg" id="gem"]
 [ext_resource type="Texture2D" path="res://artwork/title.svg" id="title"]
 [ext_resource type="Texture2D" path="res://artwork/play.svg" id="play"]
 [ext_resource type="Texture2D" path="res://artwork/help.svg" id="help"]
 [ext_resource type="Texture2D" path="res://artwork/trophy.svg" id="trophy"]
-
-[sub_resource type="ShaderMaterial" id="BackgroundMaterial"]
-shader = ExtResource("3_backdrop")
-
-[sub_resource type="ShaderMaterial" id="SerpentMaterial"]
-shader = ExtResource("serpent")
-
-[sub_resource type="ShaderMaterial" id="ShadowMaterial"]
-shader = ExtResource("shadow")
-
-[sub_resource type="ShaderMaterial" id="Polish"]
-shader = ExtResource("polish")
 
 [node name="MainMenu" type="Control"]
 anchors_preset = 15
@@ -34,46 +16,7 @@ anchor_bottom = 1.0
 theme = ExtResource("2_theme")
 script = ExtResource("1_script")
 
-[node name="Background" type="ColorRect" parent="."]
-material = SubResource("BackgroundMaterial")
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-
-[node name="Snake" type="Control" parent="."]
-texture_filter = 4
-mouse_filter = 2
-script = ExtResource("snake")
-
-[node name="Shadow" type="MeshInstance2D" parent="Snake"]
-position = Vector2(5, 13)
-material = SubResource("ShadowMaterial")
-
-[node name="Body" type="MeshInstance2D" parent="Snake"]
-material = SubResource("SerpentMaterial")
-
-[node name="Gem" type="TextureRect" parent="Snake"]
-offset_left = 247.0
-offset_top = 150.0
-offset_right = 357.0
-offset_bottom = 260.0
-mouse_filter = 2
-texture = ExtResource("gem")
-material = SubResource("Polish")
-expand_mode = 1
-
-[node name="Head" type="TextureRect" parent="Snake"]
-offset_left = 336.0
-offset_top = 99.0
-offset_right = 496.0
-offset_bottom = 279.0
-pivot_offset = Vector2(80, 76)
-rotation = 0.98
-mouse_filter = 2
-texture = ExtResource("head")
-material = SubResource("Polish")
-expand_mode = 1
+[node name="Snake" parent="." instance=ExtResource("snake")]
 
 [node name="Menu" type="VBoxContainer" parent="."]
 z_index = 20

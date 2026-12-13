@@ -1,23 +1,7 @@
-[gd_scene load_steps=8 format=3 uid="uid://xwsutxumcfb3"]
+[gd_scene format=3 uid="uid://xwsutxumcfb3"]
 
 [ext_resource type="Script" uid="uid://m5hsgvwsmtos" path="res://scripts/segment.gd" id="1_script"]
-[ext_resource type="Script" path="res://scripts/rolling_glass.gd" id="rolling"]
-[ext_resource type="Shader" path="res://shaders/glass_surface.gdshader" id="glass_shader"]
-
-[ext_resource type="SphereMesh" path="res://resources/glass_shadow_mesh.tres" id="shadow_mesh"]
-
-[sub_resource type="ShaderMaterial" id="GlassMaterial"]
-shader = ExtResource("glass_shader")
-shader_parameter/scales = 1
-shader_parameter/glass_tint = Color(0.06, 0.86, 0.72, 1)
-shader_parameter/glow_tint = Color(0.06, 0.86, 0.72, 1)
-shader_parameter/glow_strength = 0.4
-shader_parameter/opacity = 0.74
-
-[sub_resource type="SphereMesh" id="SphereMesh_1"]
-material = SubResource("GlassMaterial")
-radius = 0.35
-height = 0.7
+[ext_resource type="PackedScene" path="res://scenes/snake_bead.tscn" id="visual"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_1"]
 radius = 0.35
@@ -28,15 +12,7 @@ collision_mask = 0
 can_sleep = false
 script = ExtResource("1_script")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
-cast_shadow = 0
-mesh = SubResource("SphereMesh_1")
-script = ExtResource("rolling")
-
-[node name="ShadowCaster" type="MeshInstance3D" parent="MeshInstance3D"]
-cast_shadow = 3
-gi_mode = 0
-mesh = ExtResource("shadow_mesh")
+[node name="MeshInstance3D" parent="." instance=ExtResource("visual")]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 shape = SubResource("SphereShape3D_1")

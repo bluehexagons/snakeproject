@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/menu_snake.gd" id="script"]
+[ext_resource type="PackedScene" path="res://scenes/snake_head.tscn" id="head"]
+[ext_resource type="PackedScene" path="res://scenes/pickup_gem.tscn" id="gem"]
+[ext_resource type="Shader" path="res://shaders/menu_floor.gdshader" id="floor"]
+
+[sub_resource type="ShaderMaterial" id="Tiles"]
+shader = ExtResource("floor")
+
+[sub_resource type="PlaneMesh" id="Table"]
+material = SubResource("Tiles")
+size = Vector2(100, 100)
+
+[sub_resource type="Environment" id="Studio"]
+background_mode = 1
+background_color = Color(0.01, 0.035, 0.043, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.78, 0.91, 1, 1)
+ambient_light_energy = 0.55
+
+[sub_resource type="StandardMaterial3D" id="Locator"]
+shading_mode = 0
+albedo_color = Color(0.60, 1, 0.93, 1)
+
+[sub_resource type="TorusMesh" id="Ring"]
+material = SubResource("Locator")
+inner_radius = 0.43
+outer_radius = 0.45
+rings = 64
+ring_segments = 6
+
+[node name="MenuSnake" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("script")
+
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(0, 9, 0)
+rotation = Vector3(-1.5707963, 0, 0)
+projection = 1
+size = 7.2
+far = 14.0
+environment = SubResource("Studio")
+
+[node name="Table" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("Table")
+
+[node name="Key" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-1.08, -0.98, 0)
+light_color = Color(1, 0.92, 0.79, 1)
+light_energy = 1.36
+light_specular = 0.06
+shadow_enabled = true
+shadow_opacity = 0.84
+shadow_blur = 2.6
+directional_shadow_mode = 0
+directional_shadow_max_distance = 13.0
+
+[node name="Pieces" type="Node3D" parent="."]
+
+[node name="Head" parent="Pieces" instance=ExtResource("head")]
+scale = Vector3(1.24, 1.24, 1.24)
+
+[node name="Locator" type="MeshInstance3D" parent="Pieces/Head"]
+cast_shadow = 0
+mesh = SubResource("Ring")
+
+[node name="Gem" parent="Pieces" instance=ExtResource("gem")]
+position = Vector3(0.19, 0.51, -1.04)
+scale = Vector3(1.08, 1.08, 1.08)
+
+[node name="Glow" type="OmniLight3D" parent="Pieces/Gem"]
+light_color = Color(1, 0.6, 0.15, 1)
+light_energy = 1.7
+light_specular = 0.6
+omni_range = 1.65

@@ -1,36 +1,7 @@
-[gd_scene load_steps=11 format=3 uid="uid://bd6bhycl6y7m3"]
+[gd_scene format=3 uid="uid://bd6bhycl6y7m3"]
 
 [ext_resource type="Script" uid="uid://g1y6imqw1c56" path="res://scripts/food.gd" id="1_script"]
-[ext_resource type="Shader" path="res://shaders/glass_surface.gdshader" id="glass_shader"]
-
-[sub_resource type="ShaderMaterial" id="GlassMaterial"]
-shader = ExtResource("glass_shader")
-shader_parameter/glass_tint = Color(1.0, 0.68, 0.19, 1)
-shader_parameter/glow_tint = Color(1.0, 0.63, 0.19, 1)
-shader_parameter/glow_strength = 2.6
-shader_parameter/opacity = 0.95
-
-[sub_resource type="SphereMesh" id="CoreMesh"]
-material = SubResource("GlassMaterial")
-radius = 0.315
-height = 0.75
-radial_segments = 4
-rings = 1
-
-[sub_resource type="StandardMaterial3D" id="OrbitMaterial"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(1, 0.72, 0.34, 0.72)
-emission_enabled = true
-emission = Color(1, 0.58, 0.14, 1)
-emission_energy_multiplier = 0.58
-
-[sub_resource type="TorusMesh" id="OrbitMesh"]
-material = SubResource("OrbitMaterial")
-inner_radius = 0.335
-outer_radius = 0.395
-rings = 24
-ring_segments = 6
+[ext_resource type="PackedScene" path="res://scenes/pickup_gem.tscn" id="visual"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_1"]
 radius = 0.25
@@ -59,14 +30,7 @@ collision_layer = 0
 collision_mask = 0
 script = ExtResource("1_script")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
-cast_shadow = 0
-mesh = SubResource("CoreMesh")
-
-[node name="Orbit" type="MeshInstance3D" parent="MeshInstance3D"]
-rotation = Vector3(0.46, 0, 0.35)
-cast_shadow = 0
-mesh = SubResource("OrbitMesh")
+[node name="MeshInstance3D" parent="." instance=ExtResource("visual")]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 shape = SubResource("SphereShape3D_1")

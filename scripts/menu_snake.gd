@@ -1,41 +1,65 @@
-extends Control
+extends Node3D
 
-const ART_SIZE := Vector2(600, 600)
-const STEPS := 240
+const BEAD := preload("res://scenes/snake_bead.tscn")
+const SPAN := 7.2
+const SPACING := 0.77
+const NECK_LENGTH := 1.12
+const IDLE_DISTANCE := 0.16
+const IDLE_RATE := 0.84
+const START := 0.21
+
+@onready var camera: Camera3D = $Camera
+@onready var head: RollingGlass = $Pieces/Head
+@onready var gem: MeshInstance3D = $Pieces/Gem
+
+var spine := Curve2D.new()
+var chain: Array[RollingGlass] = []
+var time := 0.0
 
 func _ready() -> void:
-	var spine := Curve2D.new()
-	spine.add_point(Vector2(414, 166), Vector2.ZERO, Vector2(32, -65))
-	spine.add_point(Vector2(292, 91), Vector2(84, 0), Vector2(-93, 0))
-	spine.add_point(Vector2(121, 197), Vector2(0, -65), Vector2(0, 123))
-	spine.add_point(Vector2(461, 396), Vector2(0, -122), Vector2(0, 69))
-	spine.add_point(Vector2(295, 508), Vector2(90, 0), Vector2(-110, 0))
-	spine.add_point(Vector2(137, 406), Vector2(0, 62), Vector2(0, -70))
-	spine.add_point(Vector2(243, 406), Vector2(0, -65))
+	spine.bake_interval = 0.02
+	spine.add_point(Vector2(1.30, -1.25), Vector2.ZERO, Vector2(0.77, -0.17))
+	spine.add_point(Vector2(0, -2.67), Vector2(1.83, 0), Vector2(-1.25, 0))
+	spine.add_point(Vector2(-1.87, -1.52), Vector2(0, -0.71), Vector2(0, 1.70))
+	spine.add_point(Vector2(1.87, 1.45), Vector2(0, -1.61), Vector2(0, 0.79))
+	spine.add_point(Vector2(0, 2.65), Vector2(1.04, 0), Vector2(-1.0, 0))
+	spine.add_point(Vector2(-1.78, 1.30), Vector2(0, 0.81))
 
-	var mesh := _sweep(spine)
-	$Body.mesh = mesh
-	$Shadow.mesh = mesh
+	chain.append(head)
+	# Leave enough room at both ends for the idle motion. The tighter
+	# bend behind the larger head needs a longer first arc.
+	var body_length := spine.get_baked_length() - NECK_LENGTH - START - IDLE_DISTANCE
+	for index in 1 + floori(body_length / SPACING):
+		var bead: RollingGlass = BEAD.instantiate()
+		bead.orientation = Basis(Vector3.UP, index * 0.47)
+		$Pieces.add_child(bead)
+		chain.append(bead)
+	# Each rolling surface has a different orientation. Leave the shared
+	# source materials untouched when switching between menu and arena.
+	for bead in chain:
+		bead.set_surface_override_material(0, bead.mesh.surface_get_material(0).duplicate())
+	_pose(0.0)
 
-func _sweep(spine: Curve2D) -> ArrayMesh:
-	# Bake the ribbon once. The transverse axis in vertex color lets the
-	# shader light each scale in the same frame as the rest of the coil.
-	var strip := SurfaceTool.new()
-	strip.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var length := spine.get_baked_length()
-	var phase := 0.0
-	for i in STEPS + 1:
-		var t := float(i) / STEPS
-		var pose := spine.sample_baked_with_rotation(t * length, true)
-		var radius := 42.0 * (1.0 - 0.66 * t * t - 0.33 * pow(t, 8.0))
-		phase += length / STEPS / maxf(radius, 12.0)
-		for side in [-1.0, 1.0]:
-			strip.set_uv(Vector2(phase, side))
-			strip.set_color(Color(pose.y.x * 0.5 + 0.5, pose.y.y * 0.5 + 0.5, t))
-			var point: Vector2 = pose.origin + pose.y * radius * side
-			strip.add_vertex(Vector3(point.x, point.y, 0.0))
-		if i > 0:
-			var n := i * 2
-			for index in [n - 2, n - 1, n, n, n - 1, n + 1]:
-				strip.add_index(index)
-	return strip.commit()
+func _process(delta: float) -> void:
+	time += delta
+	_pose(time)
+
+func _pose(seconds: float) -> void:
+	var distance := START + IDLE_DISTANCE * sin(seconds * IDLE_RATE)
+	for index in chain.size():
+		var bead := chain[index]
+		var point := spine.sample_baked(distance, true)
+		bead.position = Vector3(point.x, bead.radius * bead.scale.x, point.y)
+		distance += NECK_LENGTH if index == 0 else SPACING
+	head.look_at(Vector3(gem.position.x, head.position.y, gem.position.z))
+	gem.rotation.y = seconds * 0.85
+
+func fit_area(area: Rect2, viewport: Vector2) -> void:
+	$Pieces.visible = area.size.y > 130
+	$Pieces.process_mode = Node.PROCESS_MODE_INHERIT if $Pieces.visible else Node.PROCESS_MODE_DISABLED
+	set_process($Pieces.visible)
+	var span := minf(area.size.x, area.size.y) if $Pieces.visible else viewport.y
+	var units_per_pixel := SPAN / maxf(span, 1.0)
+	var offset := (viewport * 0.5 - area.get_center()) * units_per_pixel
+	camera.size = viewport.y * units_per_pixel
+	camera.position = Vector3(offset.x, 9.0, offset.y)
