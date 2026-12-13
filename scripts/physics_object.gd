@@ -51,7 +51,7 @@ const CONTACT_MONITOR_ENABLED = true
 func _duplicate_mesh_material() -> ShaderMaterial:
 	if not mesh_instance or not mesh_instance.mesh:
 		return null
-	var material := mesh_instance.mesh.surface_get_material(0) as ShaderMaterial
+	var material := mesh_instance.get_active_material(0) as ShaderMaterial
 	return material.duplicate() as ShaderMaterial if material else null
 
 func _ready():

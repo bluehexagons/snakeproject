@@ -31,13 +31,15 @@ func _ready() -> void:
 	var body_length := spine.get_baked_length() - NECK_LENGTH - START - IDLE_DISTANCE
 	for index in 1 + floori(body_length / SPACING):
 		var bead: RollingGlass = BEAD.instantiate()
-		bead.orientation = Basis(Vector3.UP, index * 0.47)
 		$Pieces.add_child(bead)
 		chain.append(bead)
 	# Each rolling surface has a different orientation. Leave the shared
 	# source materials untouched when switching between menu and arena.
-	for bead in chain:
-		bead.set_surface_override_material(0, bead.mesh.surface_get_material(0).duplicate())
+	for index in chain.size():
+		var bead := chain[index]
+		bead.set_surface_override_material(0, bead.get_active_material(0).duplicate())
+		if index > 0:
+			bead.set_chain_index(index)
 	_pose(0.0)
 
 func _process(delta: float) -> void:

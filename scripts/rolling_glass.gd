@@ -1,9 +1,18 @@
 extends MeshInstance3D
 class_name RollingGlass
 
+# Nominal rolling radius, independent of the sculpted cheeks and scale cuts.
+@export var radius := 0.35
+
 var orientation := Basis.IDENTITY
 var previous_position := Vector3.INF
-@onready var radius := (mesh as SphereMesh).radius
+
+# Give each bead a repeatable starting facet, including saved runs that
+# open paused before the first process frame. Body meshes have no yaw.
+func set_chain_index(index: int) -> void:
+	orientation = Basis(Vector3.UP, index * 0.47) * Basis(Vector3.RIGHT, index * 0.23)
+	var material := get_active_material(0) as ShaderMaterial
+	material.set_shader_parameter(&"skin_basis", orientation.transposed())
 
 # With no slip, a point on top travels forward as the bottom rolls into
 # contact. Accumulate world-space turns so reversing retraces the pattern.

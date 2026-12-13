@@ -185,10 +185,22 @@ func _check_menu_snake(snake: Node3D) -> bool:
 	if snake.chain.size() < 3 or snake.chain[1].get_active_material(0) == snake.chain[2].get_active_material(0):
 		push_error("Menu beads need independent rolling materials")
 		return false
-	var gem: MeshInstance3D = snake.gem
-	if not gem.mesh or gem.mesh.get_faces().is_empty() or not gem.get_active_material(0):
-		push_error("The procedural pickup is missing its faces or material")
+	var first: Basis = snake.chain[1].get_active_material(0).get_shader_parameter("skin_basis")
+	var second: Basis = snake.chain[2].get_active_material(0).get_shader_parameter("skin_basis")
+	if first.is_equal_approx(second):
+		push_error("The initial scale orientation repeated on adjacent beads")
 		return false
+	var eyes: MeshInstance3D = snake.head.get_node("Eyes")
+	for piece: MeshInstance3D in [snake.head, eyes, snake.head.get_node("Diadem"),
+			snake.chain[1], snake.gem, snake.gem.get_node("Orbit")]:
+		var mesh := piece.mesh as ArrayMesh
+		if not mesh or mesh.get_surface_count() != 1 or not piece.get_active_material(0) is ShaderMaterial:
+			push_error("Missing Blender mesh or procedural material on %s" % piece.name)
+			return false
+		if piece == eyes or piece == snake.chain[1]:
+			if not (mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_TEX_UV):
+				push_error("Inlay coordinates missing from %s" % piece.name)
+				return false
 	if not snake.find_children("*", "CollisionObject3D", true, false).is_empty():
 		push_error("The menu loaded gameplay colliders with the artwork")
 		return false

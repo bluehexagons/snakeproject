@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://20t5rugm1r8u"
+path="res://.godot/imported/amber_eyes.obj-4cf644cac0eb2e604f4fcf301372e421.mesh"
+
+[deps]
+
+files=["res://.godot/imported/amber_eyes.obj-4cf644cac0eb2e604f4fcf301372e421.mesh"]
+
+source_file="res://artwork/meshes/amber_eyes.obj"
+dest_files=["res://.godot/imported/amber_eyes.obj-4cf644cac0eb2e604f4fcf301372e421.mesh", "res://.godot/imported/amber_eyes.obj-4cf644cac0eb2e604f4fcf301372e421.mesh"]
+
+[params]
+
+generate_tangents=false
+generate_lods=false
+generate_shadow_mesh=false
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

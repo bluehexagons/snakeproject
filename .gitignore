@@ -16,3 +16,6 @@ sound.cfg
 
 # Python verification
 __pycache__/
+
+# Blender backup files
+/artwork/blender/*.blend[0-9]*

@@ -5,6 +5,8 @@
 
 [ext_resource type="SphereMesh" path="res://resources/glass_shadow_mesh.tres" id="shadow_mesh"]
 
+[ext_resource type="Mesh" path="res://artwork/meshes/jade_scale.obj" id="jade_scale"]
+
 [sub_resource type="ShaderMaterial" id="GlassMaterial"]
 shader = ExtResource("glass_shader")
 shader_parameter/scales = 1
@@ -13,14 +15,10 @@ shader_parameter/glow_tint = Color(0.06, 0.86, 0.72, 1)
 shader_parameter/glow_strength = 0.4
 shader_parameter/opacity = 0.74
 
-[sub_resource type="SphereMesh" id="SphereMesh_1"]
-material = SubResource("GlassMaterial")
-radius = 0.35
-height = 0.7
-
 [node name="SnakeBead" type="MeshInstance3D"]
 cast_shadow = 0
-mesh = SubResource("SphereMesh_1")
+mesh = ExtResource("jade_scale")
+surface_material_override/0 = SubResource("GlassMaterial")
 script = ExtResource("rolling")
 
 [node name="ShadowCaster" type="MeshInstance3D" parent="."]

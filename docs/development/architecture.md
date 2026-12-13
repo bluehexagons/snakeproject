@@ -55,21 +55,29 @@ and fades into the main menu once the canvas is ready.
 
 ## Rendering and interface
 
-The [glass surface shader](../../shaders/glass_surface.gdshader) layers
-view-dependent studio highlights over the snake and arena trim without
-sampling the screen. The head and body use its `scales` setting to cut
-diamonds into the tint beneath the reflections.
-[RollingGlass](../../scripts/rolling_glass.gd) rotates the pattern
-from each bead’s interpolated horizontal travel and visible radius. The
-colliders stay locked while steering. Mesh-local normals keep the head
-markings aligned with the eyes, independent of the rolling scales.
-The pattern fades where individual cuts would be too small to resolve.
+The [Blender source](../../artwork/blender/pieces.blend) contains the serpent,
+pickup, stone and shard. Godot imports their [Wavefront meshes](../../artwork/meshes/)
+directly. Normal builds and CI need no Blender installation. For model edits
+use Blender 4.3.2, save the source, then run this from the project root.
 
-The [gold pickup](../../scripts/pickup_gem.gd) builds a single shared mesh
-with flat normals and barycentric vertex colors. The [topaz shader](../../shaders/topaz.gdshader)
-uses these to pick out the facet edges. [Stone](../../shaders/rough_stone.gdshader)
-has a rougher lit surface with smoother mineral flecks. Rock and snake
-instances share their geometry and keep separate tint and impact parameters.
+```sh
+blender -b artwork/blender/pieces.blend --python-exit-code 1 --python artwork/blender/export_meshes.py
+```
+
+Each mesh object exports to a file with the same name. The exporter removes
+layout offsets and applies modifiers. Keep the eyes and diadem relative to the
+head origin. Preserve the UVs on both eye domes and the 30 diamond panels of
+the bead. The shaders use these coordinates for the irises and engraved
+lines. Check in the source, mesh exports and Godot import sidecars together.
+
+[RollingGlass](../../scripts/rolling_glass.gd) measures horizontal travel and
+uses the nominal rolling radius to update the [glass shader](../../shaders/glass_surface.gdshader).
+The shader turns the body vertices and normals together while the collision
+shapes stay locked. On the head, the mineral pattern rolls beneath the
+steering face. The [topaz](../../shaders/topaz.gdshader) reflects light across
+the facets of the crown and its gold setting. [Stone](../../shaders/rough_stone.gdshader)
+uses broad bands and smoother quartz seams over beveled edges. Rock and
+snake instances share geometry and keep separate tint and impact parameters.
 [Filtered noise](../../shaders/mineral.gdshaderinc) supplies texture in local
 coordinates on moving objects and world coordinates on the table.
 

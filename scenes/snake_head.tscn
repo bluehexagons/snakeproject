@@ -6,6 +6,11 @@
 [ext_resource type="Shader" path="res://shaders/amber_eye.gdshader" id="eye"]
 [ext_resource type="SphereMesh" path="res://resources/glass_shadow_mesh.tres" id="shadow_mesh"]
 
+[ext_resource type="Mesh" path="res://artwork/meshes/jade_head.obj" id="jade_head"]
+[ext_resource type="Mesh" path="res://artwork/meshes/amber_eyes.obj" id="amber_eyes"]
+[ext_resource type="Mesh" path="res://artwork/meshes/diadem.obj" id="diadem"]
+[ext_resource type="Shader" path="res://shaders/topaz.gdshader" id="gold"]
+
 [sub_resource type="ShaderMaterial" id="GlassMaterial"]
 shader = ExtResource("glass_shader")
 shader_parameter/scales = 2
@@ -14,36 +19,19 @@ shader_parameter/glow_tint = Color(0.07, 0.89, 0.87, 1)
 shader_parameter/glow_strength = 0.6
 shader_parameter/opacity = 0.94
 
-[sub_resource type="SphereMesh" id="SphereMesh_1"]
-material = SubResource("GlassMaterial")
-radius = 0.4
-height = 0.8
-
 [sub_resource type="ShaderMaterial" id="EyeMaterial"]
 shader = ExtResource("eye")
 
-[sub_resource type="SphereMesh" id="EyeMesh"]
-material = SubResource("EyeMaterial")
-radius = 0.066
-height = 0.132
-radial_segments = 32
-rings = 15
-
-[sub_resource type="ShaderMaterial" id="PupilMaterial"]
-shader = ExtResource("eye")
-shader_parameter/pupil = true
-
-[sub_resource type="SphereMesh" id="PupilMesh"]
-material = SubResource("PupilMaterial")
-radius = 0.035
-height = 0.07
-radial_segments = 32
-rings = 15
+[sub_resource type="ShaderMaterial" id="CrestMaterial"]
+shader = ExtResource("gold")
+shader_parameter/bezel = true
 
 [node name="SnakeHead" type="MeshInstance3D"]
 cast_shadow = 0
-mesh = SubResource("SphereMesh_1")
+mesh = ExtResource("jade_head")
+surface_material_override/0 = SubResource("GlassMaterial")
 script = ExtResource("rolling")
+radius = 0.4
 
 [node name="ShadowCaster" type="MeshInstance3D" parent="."]
 scale = Vector3(1.13, 1.13, 1.13)
@@ -51,32 +39,12 @@ cast_shadow = 3
 gi_mode = 0
 mesh = ExtResource("shadow_mesh")
 
-[node name="LeftEye" type="Node3D" parent="."]
-position = Vector3(-0.159, 0.335, -0.156)
-rotation = Vector3(-0.43, -0.38, 0.42)
-
-[node name="White" type="MeshInstance3D" parent="LeftEye"]
-scale = Vector3(1.29, 0.48, 1.99)
+[node name="Eyes" type="MeshInstance3D" parent="."]
 cast_shadow = 0
-mesh = SubResource("EyeMesh")
+mesh = ExtResource("amber_eyes")
+material_override = SubResource("EyeMaterial")
 
-[node name="Pupil" type="MeshInstance3D" parent="LeftEye"]
-position = Vector3(0, 0.032, -0.004)
-scale = Vector3(0.98, 0.46, 2.66)
+[node name="Diadem" type="MeshInstance3D" parent="."]
 cast_shadow = 0
-mesh = SubResource("PupilMesh")
-
-[node name="RightEye" type="Node3D" parent="."]
-position = Vector3(0.159, 0.335, -0.156)
-rotation = Vector3(-0.43, 0.38, -0.42)
-
-[node name="White" type="MeshInstance3D" parent="RightEye"]
-scale = Vector3(1.29, 0.48, 1.99)
-cast_shadow = 0
-mesh = SubResource("EyeMesh")
-
-[node name="Pupil" type="MeshInstance3D" parent="RightEye"]
-position = Vector3(0, 0.032, -0.004)
-scale = Vector3(0.98, 0.46, 2.66)
-cast_shadow = 0
-mesh = SubResource("PupilMesh")
+mesh = ExtResource("diadem")
+material_override = SubResource("CrestMaterial")

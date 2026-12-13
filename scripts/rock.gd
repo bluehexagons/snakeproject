@@ -15,8 +15,7 @@ const LANDING_MARKER_Y = 0.018
 const BREAK_IMPULSE = 6.5
 const FRAGMENT_COUNT = 5
 const SHATTER_DURATION = 0.24
-
-static var _stone_mesh: ArrayMesh
+const SHARD := preload("res://artwork/meshes/shard.obj")
 
 var is_dangerous: bool = false
 var is_initialized: bool = false
@@ -32,9 +31,6 @@ var _drop_contact := false
 @onready var break_sparks: GPUParticles3D = $ShatterEffect/BreakSparks
 
 func _ready() -> void:
-	if _stone_mesh == null:
-		_stone_mesh = _build_stone_mesh(mesh.mesh)
-	mesh.mesh = _stone_mesh
 	super()
 	material_type = PhysicsConstants.MATERIAL_ROCK
 	add_to_group("physics_object")
@@ -52,34 +48,6 @@ func _ready() -> void:
 	physics_material_override.friction = settings.friction
 	physics_material_override.bounce = settings.bounce
 	physics_material_override.rough = true
-
-static func _build_stone_mesh(source: Mesh) -> ArrayMesh:
-	var arrays := source.surface_get_arrays(0)
-	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
-	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-	for index in vertices.size():
-		var direction := vertices[index].normalized()
-		var chips := sin(direction.dot(Vector3(5.2, -6.1, 4.8))) * 0.075
-		var shoulders := cos(direction.dot(Vector3(-6.3, 2.7, 3.9))) * 0.065
-		vertices[index] *= 0.96 + chips + shoulders
-
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	surface.set_smooth_group(-1)
-	for triangle in range(0, indices.size(), 3):
-		var a := vertices[indices[triangle]]
-		var b := vertices[indices[triangle + 1]]
-		var c := vertices[indices[triangle + 2]]
-		if (b - a).cross(c - a).length_squared() < 0.0000001:
-			continue
-		for corner in range(triangle, triangle + 3):
-			var index := indices[corner]
-			surface.set_uv(uvs[index])
-			surface.add_vertex(vertices[index])
-	surface.generate_normals()
-	surface.set_material(source.surface_get_material(0))
-	return surface.commit()
 
 func _finish_spawn() -> void:
 	is_spawning = false
@@ -216,11 +184,14 @@ func break_rock() -> void:
 		var angle = TAU * index / FRAGMENT_COUNT
 		var direction = Vector3(cos(angle), 0.4 + 0.15 * (index % 3), sin(angle))
 		var fragment = MeshInstance3D.new()
-		fragment.mesh = mesh.mesh
+		fragment.mesh = SHARD
+		fragment.material_override = current_material
+		fragment.rotation = Vector3(0.24 * index, -angle - PI * 0.5, 0.45 * index)
 		fragment.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		fragment.position = direction * 0.2
 		fragment.scale = Vector3.ONE * 0.35
 		shatter_effect.add_child(fragment)
 		tween.tween_property(fragment, "position", direction, SHATTER_DURATION).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		tween.tween_property(fragment, "rotation:x", 2.4 + index * 0.4, SHATTER_DURATION)
 		tween.tween_property(fragment, "scale", Vector3.ZERO, SHATTER_DURATION)
 	tween.chain().tween_callback(queue_free).set_delay(break_sparks.lifetime - SHATTER_DURATION)

@@ -1,7 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Shader" path="res://shaders/topaz.gdshader" id="topaz"]
-[ext_resource type="Script" path="res://scripts/pickup_gem.gd" id="cut"]
+[ext_resource type="Shader" path="res://shaders/topaz.gdshader" id="facet"]
+[ext_resource type="Mesh" path="res://artwork/meshes/topaz.obj" id="topaz"]
+[ext_resource type="Mesh" path="res://artwork/meshes/gold_orbit.obj" id="gold_orbit"]
 
 [ext_resource type="Shader" path="res://shaders/topaz_glow.gdshader" id="halo"]
 
@@ -13,28 +14,22 @@ material = SubResource("Glow")
 size = Vector2(2.15, 2.15)
 
 [sub_resource type="ShaderMaterial" id="GemMaterial"]
-shader = ExtResource("topaz")
+shader = ExtResource("facet")
 
 [sub_resource type="ShaderMaterial" id="OrbitMaterial"]
-shader = ExtResource("topaz")
+shader = ExtResource("facet")
 shader_parameter/bezel = true
-
-[sub_resource type="TorusMesh" id="OrbitMesh"]
-material = SubResource("OrbitMaterial")
-inner_radius = 0.375
-outer_radius = 0.416
-rings = 48
-ring_segments = 12
 
 [node name="PickupGem" type="MeshInstance3D"]
 cast_shadow = 0
 material_override = SubResource("GemMaterial")
-script = ExtResource("cut")
+mesh = ExtResource("topaz")
 
 [node name="Orbit" type="MeshInstance3D" parent="."]
 rotation = Vector3(0.46, 0, 0.35)
 cast_shadow = 0
-mesh = SubResource("OrbitMesh")
+mesh = ExtResource("gold_orbit")
+material_override = SubResource("OrbitMaterial")
 
 [node name="Halo" type="MeshInstance3D" parent="."]
 position = Vector3(0, -0.15, 0)

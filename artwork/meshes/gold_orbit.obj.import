@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://ekpaf871m4h8"
+path="res://.godot/imported/gold_orbit.obj-bd57ae5132ed60157e8734575a71664f.mesh"
+
+[deps]
+
+files=["res://.godot/imported/gold_orbit.obj-bd57ae5132ed60157e8734575a71664f.mesh"]
+
+source_file="res://artwork/meshes/gold_orbit.obj"
+dest_files=["res://.godot/imported/gold_orbit.obj-bd57ae5132ed60157e8734575a71664f.mesh", "res://.godot/imported/gold_orbit.obj-bd57ae5132ed60157e8734575a71664f.mesh"]
+
+[params]
+
+generate_tangents=false
+generate_lods=false
+generate_shadow_mesh=false
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

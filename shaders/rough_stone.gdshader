@@ -14,15 +14,27 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 p = stone_position.xz + stone_position.y * vec2(0.57, -0.43);
-	float cloud = mineral_noise(p * 4.3);
-	float grit = mineral_noise(p * 15.0);
-	float cleavage = abs(fract(dot(p, vec2(1.2, 2.7)) + cloud * 0.68) - 0.5);
-	float vein = 1.0 - smoothstep(0.02, 0.06 + fwidth(cleavage), cleavage);
-	float flecks = smoothstep(0.64, 0.92, grit);
-	vec3 stone = glass_tint.rgb * (0.25 + 0.28 * cloud + 0.32 * grit + 0.14 * vein);
+	vec3 p = stone_position;
+	// Broad mineral bands continue over the softened edges. Keep the
+	// surface satin except for the fine, more reflective quartz seams.
+	float cloud = mineral_noise(p.xz * 2.5 + p.y * vec2(1.25, -1.63));
+	float silk = mineral_noise(p.xy * 5.4 + p.z * vec2(1.3, 3.2));
+	float layer = dot(p, vec3(0.79, -1.17, 1.32)) + 0.39 * cloud + 0.095 * silk;
+	float grain = mineral_noise(p.yz * 17.0 + p.x * vec2(8.5, 11.0));
+	float distance_to_vein = abs(fract(layer + 0.023 * grain) - 0.5);
+	float aa = min(0.13, fwidth(layer) * 0.5);
+	float vein = 1.0 - smoothstep(0.002, 0.022 + aa, distance_to_vein);
+	float ribbon = 1.0 - smoothstep(0.0, 0.08, abs(distance_to_vein - 0.094));
+	float banding = cos(layer * 106.814) * (1.0 - smoothstep(0.008, 0.029, aa));
+	float bands = (0.047 + 0.061 * banding) * ribbon;
+	float satin = 0.24 + 0.21 * cloud + 0.076 * silk + 0.065 * grain;
+	vec3 stone = glass_tint.rgb * (satin + 0.23 * vein + bands);
+	vec3 reflected = mat3(INV_VIEW_MATRIX) * reflect(-normalize(VIEW), normalize(NORMAL));
+	float key = max(dot(reflected, normalize(vec3(-0.43, 0.86, 0.26))), 0.0);
+	float strip = exp(-abs(reflected.x + 0.53 * reflected.z + 0.49) * 11.0);
+	vec3 glint = vec3(0.75, 0.87, 1.0) * (0.16 * pow(key, 25.0) + 0.065 * strip);
 	ALBEDO = mix(stone, vec3(0.92), impact);
-	ROUGHNESS = clamp(0.54 + grit * 0.36 - flecks * 0.64 - vein * 0.23, 0.17, 0.91);
-	SPECULAR = 0.33 + flecks * 0.47;
-	EMISSION = glow_tint.rgb * glow_strength * (0.22 + vein * 0.17) + vec3(impact * 0.38);
+	ROUGHNESS = 0.37 + silk * 0.10 + 0.06 * grain - vein * 0.20;
+	SPECULAR = 0.35 + vein * 0.18;
+	EMISSION = glow_tint.rgb * glow_strength * (0.22 + vein * 0.17) + glint + vec3(impact * 0.38);
 }

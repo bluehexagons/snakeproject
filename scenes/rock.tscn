@@ -1,21 +1,18 @@
-[gd_scene load_steps=13 format=3 uid="uid://bfkyxrptcfxi7"]
+[gd_scene format=3 uid="uid://bfkyxrptcfxi7"]
 
 [ext_resource type="Script" uid="uid://d33w0sfa3jypc" path="res://scripts/rock.gd" id="1_rock_script"]
 [ext_resource type="Shader" path="res://shaders/rock_landing.gdshader" id="2_landing_shader"]
-[ext_resource type="Shader" path="res://shaders/rough_stone.gdshader" id="glass_shader"]
+[ext_resource type="Shader" path="res://shaders/rough_stone.gdshader" id="stone_shader"]
 
 [ext_resource type="SphereMesh" path="res://resources/glass_shadow_mesh.tres" id="shadow_mesh"]
 
-[sub_resource type="ShaderMaterial" id="GlassMaterial"]
-shader = ExtResource("glass_shader")
+[ext_resource type="Mesh" path="res://artwork/meshes/river_stone.obj" id="river_stone"]
+
+[sub_resource type="ShaderMaterial" id="StoneMaterial"]
+shader = ExtResource("stone_shader")
 shader_parameter/glass_tint = Color(0.49, 0.54, 0.59, 1)
 shader_parameter/glow_tint = Color(0.38, 0.51, 0.63, 1)
 shader_parameter/glow_strength = 0.3
-
-[sub_resource type="SphereMesh" id="SphereMesh_rock"]
-material = SubResource("GlassMaterial")
-radial_segments = 10
-rings = 5
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_rock"]
 
@@ -57,7 +54,8 @@ script = ExtResource("1_rock_script")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="."]
 cast_shadow = 0
-mesh = SubResource("SphereMesh_rock")
+mesh = ExtResource("river_stone")
+surface_material_override/0 = SubResource("StoneMaterial")
 
 [node name="ShadowCaster" type="MeshInstance3D" parent="MeshInstance3D"]
 scale = Vector3(1.24, 1.24, 1.24)

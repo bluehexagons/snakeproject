@@ -401,6 +401,7 @@ func _check_rock_drop(container: Node3D) -> void:
 	for child in rock.shatter_effect.get_children():
 		if child is MeshInstance3D:
 			var material := child.get_active_material(0) as ShaderMaterial
+			check(child.mesh != null and child.mesh != rock.mesh.mesh, "Shatter reused the entire stone")
 			check(material != null and material.shader == rock.current_material.shader,
 				"A rock fragment lost its stone material")
 	rock.free()

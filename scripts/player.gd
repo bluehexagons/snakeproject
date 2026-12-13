@@ -236,6 +236,7 @@ func add_segment(growth_state: float = 0.0, saved_pos: Vector3 = Vector3.ZERO, u
 	spawn_pos.y = SegmentConstants.CENTER_HEIGHT
 	segment.position = spawn_pos
 	get_parent().add_child(segment)
+	(segment.mesh_instance as RollingGlass).set_chain_index(segments.size() + 1)
 	segment.target = leader
 	segment.init_with_growth(growth_state)
 	segments.append(segment)
