@@ -342,8 +342,13 @@ func _check_device_controls() -> void:
 	button.pressed = false
 	_send_input(button)
 	check(main.session_mode == main.SessionMode.PLAYING, "A did not activate the focused Resume button")
-	main.free()
+	# Finish the last input frame and let Godot release the arena before
+	# restoring the window and shutting down the engine.
+	main.queue_free()
+	await get_tree().process_frame
+	check(not is_instance_valid(main), "The control fixture survived its final frame")
 	window.size = original_size
+	await get_tree().process_frame
 
 func _check_camera_framing(camera: GameCamera, play_area: Rect2, view: String) -> void:
 	for side in [-1.0, 1.0]:
