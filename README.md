@@ -16,19 +16,20 @@ On Windows, extract the ZIP and run `snake3d.exe` from the extracted folder.
 | Touch | Touch the playfield and drag in the direction you want to move | Pause button | Camera button |
 | Gamepad | Left stick or D-pad | Start/Menu | Y / Triangle |
 
-Choose **How to Play** for a quick guide. The speaker button remembers your
-sound preference between sessions.
+Choose **How to Play** for a quick guide. Use the speaker button or
+the pause menu to mute sound. The game remembers your choice.
 
 Switch between overhead and angled views with the camera control. Navigate
 menus with the arrow keys, Tab, and Enter, or the D-pad and A / Cross.
 
 ## How to survive
 
-- Eating food adds a body piece, bumps up your cruising speed, and sends you
+- Eating a gold gem adds a body piece, bumps up your cruising speed, and sends you
   into a short lunge. Faster pickups earn more points, from 10 to 30.
 - Ground rings mark incoming rocks. A hard, direct hit during a lunge can
   shatter gray rocks. Red rocks, arena walls, and falling off the arena end
-  the run. Blue body pieces can block you, and pieces that hit a wall turn
+  the run. An X marks deadly rocks and body pieces. Blue body pieces can block
+  you, and pieces that hit a wall turn
   red and become lethal to the head.
 - Release steering to coast. Steer straight back to brake and reverse, or
   aim diagonally back to slow down and make a tighter turn. Once you start
@@ -39,11 +40,13 @@ menus with the arrow keys, Tab, and Enter, or the D-pad and A / Cross.
 
 The game autosaves every five seconds during play. Switching away pauses
 and saves the run. You can also return to the main menu from the pause menu
-and choose **Continue** later. If saving fails while you try to leave, the
-game stays paused so you can try again.
+and choose **Continue** later. The camera returns to your saved view and
+the arena waits for **Resume**, Space, Enter, or A / Cross. If saving fails
+while you try to leave, the game stays paused so you can try again.
 
-**New Game** asks before replacing a saved run, and **Retry** starts a fresh run after
-a loss. Your best score carries over. In the browser, use the same site and
+**New Game** asks before replacing a saved run. **Retry** starts a fresh
+run after a loss. Your best score carries over. In the browser, use the same
+site and
 browser profile to continue. On Windows, saves live in
 `%APPDATA%\Godot\app_userdata\snake3d`.
 

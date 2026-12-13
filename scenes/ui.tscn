@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3 uid="uid://dbkt4gaf6xf28"]
+[gd_scene load_steps=6 format=3 uid="uid://dbkt4gaf6xf28"]
 
 [ext_resource type="Script" uid="uid://c4lkjrkm6ousk" path="res://scripts/ui.gd" id="1_script"]
 
@@ -6,6 +6,8 @@
 
 [ext_resource type="Script" path="res://scripts/gameplay_steering.gd" id="3_steering"]
 [ext_resource type="Material" path="res://resources/menu_glass.tres" id="menu_glass"]
+
+[ext_resource type="Script" path="res://scripts/sound_button.gd" id="sound"]
 
 [node name="UI" type="Control"]
 layout_mode = 3
@@ -38,6 +40,7 @@ offset_bottom = 64.0
 grow_horizontal = 0
 theme_type_variation = &"GlassBadge"
 theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 0.86, 0.44, 1)
 text = "Score  ·  0"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -69,7 +72,7 @@ grow_horizontal = 2
 theme_override_colors/font_color = Color(0.75, 0.95, 1, 1)
 theme_type_variation = &"GlassBadge"
 theme_override_font_sizes/font_size = 16
-text = "Eat glowing food to grow"
+text = "Collect gold gems to grow"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -89,7 +92,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
 
-[node name="ActionBar" type="HBoxContainer" parent="."]
+[node name="ActionBar" type="BoxContainer" parent="."]
 layout_mode = 1
 anchor_left = 0.5
 anchor_right = 0.5
@@ -119,15 +122,15 @@ tooltip_text = "Switch camera (F)"
 visible = false
 layout_mode = 1
 anchor_left = 0.5
-anchor_top = 0.5
+anchor_top = 1.0
 anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -100.0
-offset_top = -20.0
-offset_right = 100.0
-offset_bottom = 20.0
+anchor_bottom = 1.0
+offset_left = -132.0
+offset_top = -30.0
+offset_right = 132.0
+offset_bottom = 30.0
 theme_type_variation = &"GlassBadge"
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 16
 text = "Paused"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -204,6 +207,13 @@ custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 text = "Main Menu"
 
+[node name="Sound" type="Button" parent="PauseMenu/VBoxContainer"]
+mouse_default_cursor_shape = 2
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Sound"
+script = ExtResource("sound")
+
 [node name="QuitButton" type="Button" parent="PauseMenu/VBoxContainer"]
 mouse_default_cursor_shape = 2
 custom_minimum_size = Vector2(0, 48)
@@ -268,10 +278,16 @@ theme_override_font_sizes/font_size = 32
 text = "Game over"
 horizontal_alignment = 1
 
+[node name="Reason" type="Label" parent="GameOverMenu/VBoxContainer"]
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.86, 0.94, 1, 1)
+
 [node name="ScoreLabel" type="Label" parent="GameOverMenu/VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 0
 theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.86, 0.44, 1)
 text = "Score  ·  0"
 horizontal_alignment = 1
 

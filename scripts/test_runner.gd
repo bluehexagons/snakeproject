@@ -189,6 +189,10 @@ func _check_arena_loading() -> bool:
 		push_error("New Game did not hand control to a fresh arena")
 		return false
 
+	arena.player.facing_direction = Vector3.RIGHT
+	arena.player.has_started_moving = true
+	arena.player.stuck_elapsed = 1.5
+	arena.camera.toggle_view()
 	arena.update_score(87)
 	arena.return_to_main_menu()
 	if not ArenaLoading.is_transitioning() or not tree.paused:
@@ -208,10 +212,26 @@ func _check_arena_loading() -> bool:
 	menu.continue_button.pressed.emit()
 	await ArenaLoading.transition_finished
 	arena = tree.current_scene
-	if arena.score != 87 or tree.paused:
+	if arena.score != 87 or tree.paused or not arena.camera.is_third_person:
 		push_error("Continue did not restore the saved run through the loading screen")
 		return false
 
+	if arena.session_mode != arena.SessionMode.QUICK_PAUSED or arena.ui.steering.steering_enabled:
+		push_error("Restoring a saved run did not wait for the player")
+		return false
+	if not (-arena.player.mesh_instance.basis.z).is_equal_approx(Vector3.RIGHT):
+		push_error("The paused head did not face the saved direction")
+		return false
+	var saved_position: Vector3 = arena.player.position
+	for frame in 4:
+		await tree.physics_frame
+	if not arena.player.position.is_equal_approx(saved_position) or not is_equal_approx(arena.player.stuck_elapsed, 1.5):
+		push_error("A continued run advanced while waiting for Resume")
+		return false
+	arena.ui.pause_requested.emit()
+	if arena.session_mode != arena.SessionMode.PLAYING:
+		push_error("Resume did not start the restored run")
+		return false
 	arena.game_over()
 	arena.ui.on_retry_pressed()
 	await ArenaLoading.transition_finished
@@ -309,6 +329,7 @@ func _check_save_validation() -> bool:
 		{"rocks": [{"position": {"x": 0, "y": 1, "z": 0}, "is_spawning": "false"}]},
 		{"rocks": [{"position": {"x": 0, "y": 1, "z": 0}, "spawn_timer": {}}]},
 		{"food_positions": [null]},
+		{"angled_view": "false"},
 	]:
 		var malformed = valid.duplicate(true)
 		malformed.merge(entry)

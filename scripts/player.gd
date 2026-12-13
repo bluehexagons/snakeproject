@@ -5,10 +5,12 @@ const SEGMENT_SCENE = preload("res://scenes/segment.tscn")
 
 signal food_collected(total_food_eaten: int)
 signal score_earned(points: int, popup_position: Vector3)
-signal player_lost
+signal player_lost(reason: Loss)
 
-const BASE_COLOR = Color(0.18, 0.49, 1.0)
-const BASE_EMISSION = Color(0.12, 0.42, 1.0)
+enum Loss { WALL, ROCK, BODY, STUCK, FALL }
+
+const BASE_COLOR = Color(0.10, 0.74, 1.0)
+const BASE_EMISSION = Color(0.08, 0.76, 1.0)
 const STUCK_WARNING_COLOR = Color(0.55, 0.55, 0.55)
 const STUCK_DANGER_COLOR = Color(1.0, 0.2, 0.2)
 const STUCK_MIN_SPEED = 1.5
@@ -78,13 +80,16 @@ func _ready() -> void:
 	max_speed = calculate_max_speed(current_speed_boost)
 	apply_color(BASE_COLOR, BASE_EMISSION, 0.6)
 
-func _physics_process(delta: float) -> void:
+func _face_travel_direction() -> void:
 	mesh_instance.rotation.y = atan2(-facing_direction.x, -facing_direction.z)
+
+func _physics_process(delta: float) -> void:
+	_face_travel_direction()
 	input_dir = Vector3.ZERO
 	if OS.is_debug_build() and Input.is_action_just_pressed("toggle_unkillable"):
 		unkillable = not unkillable
 	if not has_lost and global_position.y < PhysicsConstants.FALL_LIMIT_Y:
-		lose()
+		lose(Loss.FALL)
 	if not has_lost:
 		var raw_input = steering.movement() if steering else GameplaySteering.movement_actions()
 		var camera = get_viewport().get_camera_3d()
@@ -136,7 +141,7 @@ func _update_stuck(delta: float) -> void:
 				SoundFx.play(SoundFx.Cue.WARNING, 0.61)
 		motion_sample_elapsed = 0.0
 	if stuck_elapsed + 0.000001 >= STUCK_TIMEOUT:
-		lose()
+		lose(Loss.STUCK)
 	else:
 		_update_stuck_color(delta)
 
@@ -281,6 +286,8 @@ func restore_from_save_data(state: Dictionary) -> void:
 			facing_direction = Vector3(restored_direction.x, 0.0, restored_direction.z).normalized()
 			if facing_direction.is_zero_approx():
 				facing_direction = Vector3.FORWARD
+	# Continue shows the board before the first physics tick.
+	_face_travel_direction()
 	food_eaten = max(int(state.get("food_eaten", 0)), 0)
 	current_speed_boost = clampf(float(state.get("current_speed_boost", SPEED_BOOST_BASE)), SPEED_BOOST_BASE, MAX_SPEED_BOOST)
 	max_speed = calculate_max_speed(current_speed_boost)
@@ -314,7 +321,7 @@ func _restore_body(state: Dictionary) -> void:
 		restored_point.y = SegmentConstants.CENTER_HEIGHT
 		trail.append(restored_point)
 
-func lose() -> void:
+func lose(reason: Loss) -> void:
 	if has_lost or unkillable:
 		return
 	has_lost = true
@@ -322,10 +329,7 @@ func lose() -> void:
 	apply_color(Color(0.3, 0.1, 0.1), Color(0.2, 0, 0), 0.1)
 	for segment in segments:
 		segment.release_from_chain.call_deferred()
-	player_lost.emit()
-
-func die() -> void:
-	lose()
+	player_lost.emit(reason)
 
 func start_digestion() -> void:
 	is_digesting = true
@@ -350,7 +354,12 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		for index in state.get_contact_count():
 			var collider = state.get_contact_collider_object(index)
 			if collider is Node and collider.is_in_group("dangerous"):
-				lose()
+				if collider is Rock:
+					lose(Loss.ROCK)
+				elif collider is Segment:
+					lose(Loss.BODY)
+				else:
+					lose(Loss.WALL)
 				break
 	if not has_lost:
 		# Contacts come from the last movement step, before any new pickup impulse.

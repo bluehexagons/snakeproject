@@ -10,7 +10,7 @@ shader = ExtResource("glass_shader")
 shader_parameter/glass_tint = Color(0.3, 0.8, 1.0, 1)
 shader_parameter/glow_tint = Color(0.3, 0.8, 1.0, 1)
 shader_parameter/glow_strength = 0.4
-shader_parameter/opacity = 0.46
+shader_parameter/opacity = 0.74
 
 [sub_resource type="SphereMesh" id="SphereMesh_1"]
 material = SubResource("GlassMaterial")

@@ -44,8 +44,15 @@ func _update_framing() -> void:
 	v_offset = screen_offset.y + (ARENA_TOP + ARENA_BOTTOM) * 0.5 * sin(_tilt)
 
 func toggle_view() -> void:
-	is_third_person = not is_third_person
+	set_view(not is_third_person, true)
+
+func set_view(angled: bool, animate: bool) -> void:
+	is_third_person = angled
 	if _orbit:
 		_orbit.kill()
+	var target := ANGLED_TILT if angled else 0.0
+	if not animate:
+		_set_tilt(target)
+		return
 	_orbit = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	_orbit.tween_method(_set_tilt, _tilt, ANGLED_TILT if is_third_person else 0.0, ORBIT_DURATION)
+	_orbit.tween_method(_set_tilt, _tilt, target, ORBIT_DURATION)

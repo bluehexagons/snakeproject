@@ -7,13 +7,13 @@
 shader = ExtResource("glass_shader")
 shader_parameter/glass_tint = Color(1.0, 0.68, 0.19, 1)
 shader_parameter/glow_tint = Color(1.0, 0.63, 0.19, 1)
-shader_parameter/glow_strength = 1.6
-shader_parameter/opacity = 0.69
+shader_parameter/glow_strength = 2.6
+shader_parameter/opacity = 0.95
 
 [sub_resource type="SphereMesh" id="CoreMesh"]
 material = SubResource("GlassMaterial")
-radius = 0.22
-height = 0.54
+radius = 0.27
+height = 0.68
 radial_segments = 4
 rings = 1
 
@@ -28,7 +28,7 @@ emission_energy_multiplier = 0.58
 [sub_resource type="TorusMesh" id="OrbitMesh"]
 material = SubResource("OrbitMaterial")
 inner_radius = 0.335
-outer_radius = 0.366
+outer_radius = 0.395
 rings = 24
 ring_segments = 6
 

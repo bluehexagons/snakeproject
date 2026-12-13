@@ -171,6 +171,7 @@ func run() -> void:
 			break
 	Input.action_release("move_right")
 	check(main.session_mode == main.SessionMode.GAME_OVER and player.has_lost, "Wall collision failed to end the run")
+	check(main.ui.loss_label.text == GameUI.LOSS_MESSAGES[Player.Loss.WALL], "Incorrect wall loss message")
 	check(not GameState.has_saved_game() and not FileAccess.file_exists(GameState.save_file_path + ".bak"), "Game over retained a resumable dead session")
 	await get_tree().process_frame
 	for segment in player.segments:
@@ -210,13 +211,18 @@ func _check_device_controls() -> void:
 	player.position = Vector3(0.0, 0.5, 0.0)
 	var window = get_window()
 	var original_size = window.size
-	var resolutions := [Vector2i(320, 640), Vector2i(568, 320), Vector2i(640, 480), Vector2i(1440, 540)]
+	var resolutions := [Vector2i(320, 640), Vector2i(568, 320), Vector2i(640, 480), Vector2i(1280, 720), Vector2i(1440, 540)]
 	for resolution in resolutions:
 		window.size = resolution
 		await get_tree().process_frame
 		_check_camera_framing(main.camera, main.ui.get_play_area(), "overhead")
 		check(not main.ui.score_label.get_global_rect().intersects(main.ui.stats_label.get_global_rect()),
 			"HUD cards overlap at %s" % resolution)
+		for control in [main.ui.action_bar, main.ui.score_label, main.ui.stats_label]:
+			check(not control.get_global_rect().intersects(main.ui.get_play_area()),
+				"%s covers the play area at %s" % [control.name, resolution])
+			check(main.ui.get_viewport_rect().encloses(control.get_global_rect()),
+				"%s extends past the viewport at %s" % [control.name, resolution])
 
 	var mouse = InputEventMouseButton.new()
 	mouse.button_index = MOUSE_BUTTON_LEFT
@@ -472,6 +478,7 @@ func _check_body_contacts() -> void:
 			break
 	Input.action_release("move_left")
 	check(main.session_mode == main.SessionMode.GAME_OVER, "Head contact with a red body piece did not end the run")
+	check(main.ui.loss_label.text == GameUI.LOSS_MESSAGES[Player.Loss.BODY], "Incorrect body loss message")
 	main.free()
 	Engine.time_scale = 1.0
 	check(GameState.delete_save_game(), "Failed to clear body collision fixture")
@@ -533,6 +540,7 @@ func _check_stuck_loss() -> void:
 		if main.session_mode == main.SessionMode.GAME_OVER:
 			break
 	check(main.session_mode == main.SessionMode.GAME_OVER and not GameState.has_saved_game(), "Staying stopped did not end the live run and clear its save")
+	check(main.ui.loss_label.text == GameUI.LOSS_MESSAGES[Player.Loss.STUCK], "Incorrect stuck loss message")
 	main.free()
 
 	check(GameState.save_game_state(fixture), "Failed to write blocked-motion fixture")
@@ -844,6 +852,7 @@ func _check_rock_impacts() -> void:
 				check(GameState.load_game_state().rocks.is_empty(), "A broken rock reappeared in the save")
 			"dangerous":
 				check(main.session_mode == main.SessionMode.GAME_OVER and is_instance_valid(rock), "A boosted hit broke a red rock instead of ending the run")
+				check(main.ui.loss_label.text == GameUI.LOSS_MESSAGES[Player.Loss.ROCK], "Incorrect rock loss message")
 			_:
 				check(is_instance_valid(rock) and not rock.is_shattering and rock.position.x > 0.3,
 					"%s: the rock should have rolled away intact" % impact_case)
@@ -911,6 +920,7 @@ func _check_arena_fall() -> void:
 		if main.session_mode == main.SessionMode.GAME_OVER and get_tree().get_nodes_in_group("rock").is_empty():
 			break
 	check(main.session_mode == main.SessionMode.GAME_OVER and not GameState.has_saved_game(), "Falling out of the arena left a live or resumable run")
+	check(main.ui.loss_label.text == GameUI.LOSS_MESSAGES[Player.Loss.FALL], "Incorrect fall loss message")
 	check(get_tree().get_nodes_in_group("rock").is_empty(), "A fallen rock remained in the game")
 	main.free()
 	Engine.time_scale = 1.0

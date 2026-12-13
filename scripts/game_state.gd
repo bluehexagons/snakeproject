@@ -113,6 +113,9 @@ func is_valid_save_data(data: Dictionary) -> bool:
 	if not is_valid_saved_score(data.get("score")):
 		return false
 
+	if data.has("angled_view") and not data.angled_view is bool:
+		return false
+
 	var player_state: Variant = data.get("player_state")
 	if not player_state is Dictionary:
 		return false

@@ -7,7 +7,9 @@ open the [arena scene](../../scenes/main.tscn) through the
 [loading overlay](../../scenes/arena_loading.tscn). Retry and returning to the main menu use the same overlay. It covers the old
 scene, loads and sets up the destination, then fades out before returning
 input to the game. New Game and Retry clear the current run after the arena resource is ready.
-Continue loads a valid save. Desktop loads the resource on a worker thread.
+The main menu asks before discarding a valid save. Continue restores the
+camera and enters quick pause so the player can inspect the board before
+resuming. Desktop loads the resource on a worker thread.
 The single-threaded Web export draws the overlay before loading on the main
 thread. The [Web export shell](../../web/shell.html) shows download progress
 and fades into the main menu once the canvas is ready.
@@ -54,23 +56,27 @@ flash in per-object materials while sharing their meshes. The arena pairs
 [translucent blue glass tiles](../../shaders/arena_floor.gdshader) with a
 beveled ceramic base, a glass trim band, and hazard rails. The tiles draw
 before the other transparent surfaces so the snake, rocks, and food stay
-visible above the moving backdrop.
-The arena, menu, and loading screen share an
-[animated smoked glass backdrop](../../shaders/moving_glass.gdshaderinc).
-Adjacent rows glide in opposite directions. A
-[studio sky](../../shaders/studio_sky.gdshader) supplies static environment
+visible above the backdrop. The arena, title and loading screens share a
+[procedural star field](../../shaders/space.gdshaderinc). The title scene
+uses [animated beads](../../scripts/menu_snake.gd) with vector artwork.
+A [studio sky](../../shaders/studio_sky.gdshader) supplies static environment
 reflections. The warm key light casts shadows from the rail and low-poly
 proxies attached to the glass bodies. This lets the bodies stay translucent
 while their silhouettes can still anchor them to the floor.
 
 The main menu and HUD share [the arena theme](../../resources/arena_theme.tres)
-for panel and button styling. Menu panels layer a
+for panel and button styling. The HUD projects the head and lethal body
+and rock positions onto the screen, keeping their marks readable at both
+camera angles. The player reports a loss reason to the manager for the
+game over panel. Menu panels layer a
 [glass reflection](../../resources/menu_glass.tres) behind their controls.
 
 ## Saved runs
 
 [GameState](../../scripts/game_state.gd) validates and stores the run and best
-score separately under Godot's `user://` directory. A write stages a
+score separately under Godot's `user://` directory. The optional
+`angled_view` flag defaults to overhead in older saves. Sound preferences
+live in a separate `sound.cfg` beside the save. Writing a run or score stages a
 `.tmp` file and backs up the previous primary as `.bak` before replacement.
 Loading tries the backup if the primary is missing or invalid. The next write
 preserves the backup when the primary is unreadable.

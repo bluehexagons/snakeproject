@@ -41,7 +41,10 @@ func _ready() -> void:
 		seed(DebugTelemetry.RANDOM_SEED)
 	_configure_renderer_features()
 	_connect_ui()
-	load_game_state()
+	var restored := load_game_state()
+	# Let players orient themselves before a saved velocity or timeout resumes.
+	if restored and ArenaLoading.is_transitioning():
+		session_mode = SessionMode.QUICK_PAUSED
 	_apply_session_mode()
 	if ArenaLoading.is_transitioning():
 		ArenaLoading.transition_finished.connect(_refresh_steering, CONNECT_ONE_SHOT)
@@ -86,6 +89,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("gameplay_menu"):
 		toggle_pause(true)
+	elif session_mode == SessionMode.QUICK_PAUSED and event.is_action_pressed("ui_accept"):
+		toggle_gameplay_pause()
 	elif event.is_action_pressed("gameplay_pause") and session_mode != SessionMode.MENU_PAUSED:
 		toggle_gameplay_pause()
 	elif event.is_action_pressed("toggle_camera_angle") and session_mode != SessionMode.MENU_PAUSED:
@@ -139,6 +144,7 @@ func _apply_session_mode() -> void:
 	# The snake and debris still simulate in slow motion after a loss.
 	gameplay_container.process_mode = Node.PROCESS_MODE_DISABLED if quick_paused or menu_paused else Node.PROCESS_MODE_INHERIT
 	_refresh_steering()
+	score_popups.process_mode = gameplay_container.process_mode
 	ui.set_gameplay_paused(quick_paused)
 	ui.toggle_pause_menu(menu_paused)
 
@@ -183,8 +189,8 @@ func _on_player_score_earned(points: int, popup_position: Vector3) -> void:
 		score_popups.add_child(score_popup)
 	score_popup.add_points(points)
 
-func _on_player_lost() -> void:
-	game_over()
+func _on_player_lost(reason: Player.Loss) -> void:
+	game_over(reason)
 
 func _on_resume_requested() -> void:
 	if session_mode == SessionMode.MENU_PAUSED:
@@ -204,7 +210,7 @@ func update_score(points: int) -> void:
 	if ui:
 		ui.update_score(score)
 
-func game_over() -> void:
+func game_over(reason: Player.Loss = Player.Loss.WALL) -> void:
 	if session_mode == SessionMode.GAME_OVER:
 		return
 
@@ -214,7 +220,7 @@ func game_over() -> void:
 	if not GameState.save_best_score(score):
 		push_warning("Unable to save the best score")
 	Engine.time_scale = 0.5
-	ui.show_game_over(score, GameState.get_best_score(), is_new_best)
+	ui.show_game_over(score, GameState.get_best_score(), is_new_best, reason)
 
 func return_to_main_menu() -> void:
 	if ArenaLoading.is_transitioning() or not _save_before_leaving():
@@ -257,6 +263,7 @@ func save_game_state() -> bool:
 	
 	var save_data = {
 		"score": score,
+		"angled_view": camera.is_third_person,
 		"player_state": player.get_save_data(),
 		"food_positions": food_positions,
 		"rocks": rock_data
@@ -293,6 +300,7 @@ func load_game_state() -> bool:
 		spawner.spawn_food_at(food_position)
 	spawner.refill_food(player)
 
+	camera.set_view(save_data.get("angled_view", false), false)
 	score = int(save_data.score)
 	return true
 
