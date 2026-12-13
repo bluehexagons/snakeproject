@@ -4,6 +4,9 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 tag="${1:-}"
+if [[ "$tag" == --current ]]; then
+  tag="v$(sed -n 's/^config\/version="\(.*\)"$/\1/p' project.godot)"
+fi
 if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
   echo "Expected a release tag such as v0.4.0." >&2
   exit 1
@@ -20,7 +23,8 @@ if ! grep -Fxq "application/file_version=\"$version.0\"" export_presets.cfg ||
   exit 1
 fi
 
-godot="${GODOT:-godot}"
+source scripts/select_godot.sh
+select_godot
 mkdir -p build
 package_dir=build/release
 stage_dir=build/.release-stage
@@ -66,7 +70,7 @@ mkdir -p "$windows_dir" "$web_dir"
 # even when Godot exits successfully.
 run_godot() {
   local log="$stage_dir/.godot.log"
-  if ! "$godot" --headless --path . "$@" > "$log" 2>&1 || grep -q 'ERROR:' "$log"; then
+  if ! "$GODOT" --headless --path . "$@" > "$log" 2>&1 || grep -q 'ERROR:' "$log"; then
     cat "$log" >&2
     rm -f "$log"
     return 1
@@ -103,6 +107,16 @@ printf '%s\n' "$tag" > "$web_dir/version.txt"
   cd "$windows_dir"
   zip -q -9 "../snake3d-$tag-windows-x86_64.zip" snake3d.exe snake3d.pck \
     "${project_notices[@]}" "${godot_notices[@]}"
+)
+
+(
+  cd "$web_dir"
+  # Archive the contents so browser distribution channels find index.html at root.
+  zip -q -r "../snake3d-$tag-web.zip" .
+)
+(
+  cd "$stage_dir"
+  sha256sum snake3d-*.zip > SHA256SUMS
 )
 
 if [[ -d "$package_dir" ]]; then

@@ -26,6 +26,10 @@ links to local setup, architecture, testing, and release verification.
 - Use `bash scripts/package_release.sh vMAJOR.MINOR.PATCH` on Linux to verify
   release packaging locally with the version from `project.godot`. It builds
   both presets and stages their license notices.
+- Run `basaltw manifest ci --json` for local Basaltwater build and test checks.
+  For the existing managed Godot preview follow the [refresh and verification
+  steps](docs/distribution/releases.md#basaltwater-builds-and-preview). Use
+  the packaged Web directory and verify the served snapshot after publishing.
 - Treat pushing a version tag as publishing. Use the tested commit on `main`,
   match the tag to the game and Windows version fields, and verify both the
   release asset and the Pages version after publication.

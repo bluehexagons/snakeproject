@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "components": [
+    {
+      "name": "snake3d",
+      "type": "godot-web",
+      "domain": "{{domain}}",
+      "path": "/",
+      "build": "bash scripts/package_release.sh --current",
+      "output": "build/release/web"
+    }
+  ],
+  "ci": {
+    "build": [
+      { "argv": ["bash", "scripts/package_release.sh", "--current"] }
+    ],
+    "test": [
+      { "argv": ["./scripts/verify_project.sh"] },
+      { "argv": ["sha256sum", "--check", "SHA256SUMS"], "directory": "build/release" }
+    ]
+  },
+  "publishing": {
+    "languages": { "source": "en", "supported": ["en"] }
+  }
+}

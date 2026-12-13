@@ -16,7 +16,8 @@ On Windows, use PowerShell and `python`.
 .\scripts\verify_project.ps1 -Godot 'C:\Tools\Godot\Godot_v4.7.2-stable_win64_console.exe'
 ```
 
-By default the wrappers look for `godot` on PATH. Set `GODOT` to select another
+The wrappers look for `godot` on PATH. Bash also checks managed installations
+under `/opt/godot/releases` for Godot 4.7.2 if the default differs. Set `GODOT` to select another
 executable, or pass it explicitly to the shared runner.
 
 ```sh

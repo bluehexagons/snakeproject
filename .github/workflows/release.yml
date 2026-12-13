@@ -44,8 +44,10 @@ jobs:
           printf 'directory=%s\n' "$directory" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: windows-release
-          path: ${{ steps.package.outputs.directory }}/*.zip
+          name: release-downloads
+          path: |
+            ${{ steps.package.outputs.directory }}/*.zip
+            ${{ steps.package.outputs.directory }}/SHA256SUMS
           if-no-files-found: error
           compression-level: 0
           overwrite: true
@@ -63,18 +65,21 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: windows-release
+          name: release-downloads
       - name: Publish the tagged GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          archive="snake3d-$GITHUB_REF_NAME-windows-x86_64.zip"
+          sha256sum --check SHA256SUMS
+          assets=("snake3d-$GITHUB_REF_NAME-windows-x86_64.zip" "snake3d-$GITHUB_REF_NAME-web.zip" SHA256SUMS)
           if gh release view "$GITHUB_REF_NAME" --json isDraft,assets > release.json; then
-            jq -e --arg archive "$archive" \
-              '.isDraft == false and any(.assets[]; .name == $archive and .state == "uploaded")' release.json
+            for asset in "${assets[@]}"; do
+              jq -e --arg name "$asset" \
+                '.isDraft == false and any(.assets[]; .name == $name and .state == "uploaded")' release.json
+            done
           else
-            gh release create "$GITHUB_REF_NAME" "$archive" --verify-tag --generate-notes
+            gh release create "$GITHUB_REF_NAME" "${assets[@]}" --verify-tag --generate-notes
           fi
 
   pages:

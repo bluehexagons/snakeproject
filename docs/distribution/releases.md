@@ -31,15 +31,17 @@ Open `http://127.0.0.1:8000/`. Keep the Web export files together on the host.
 ## Build release packages
 
 The [release packager](../../scripts/package_release.sh) runs on Linux with Bash, `flock`, `curl`, `zip`,
-and matching Godot templates. Pass a tag-shaped version that matches the current
+`sha256sum`, and matching Godot templates. Pass a tag-shaped version that matches the current
 checkout. This only creates local artifacts.
 
 ```sh
 bash scripts/package_release.sh v0.5.0
 ```
 
-The script prints `build/release`, which contains the Windows ZIP and the
-`web/` site. Each successful run replaces the previous package. Failed builds
+The script prints `build/release`, which contains the Windows and Web
+directories, `snake3d-vMAJOR.MINOR.PATCH-windows-x86_64.zip`,
+`snake3d-vMAJOR.MINOR.PATCH-web.zip`, and `SHA256SUMS`. The Web ZIP has
+`index.html` at its root. Use `--current` in place of a tag for local builds. Each successful run replaces the previous package. Failed builds
 leave the previous package available. Copy output you need to retain to your
 release or evidence destination before running the packager again.
 
@@ -48,11 +50,44 @@ can remove staging left by an interrupted run. The next packaging run also
 clears it. Earlier `build/release.*` directories use the legacy layout. Check
 publication receipts and retained QA references before removing them.
 
-The ZIP and site each contain `LICENSE`, `LICENSE-CC0.txt`,
+Both ZIPs and the site each contain `LICENSE`, `LICENSE-CC0.txt`,
 `docs/distribution/assets.md`, `NOTICE`, `GODOT_LICENSE.txt`, and
 `GODOT_COPYRIGHT.txt`.
 Use the packaged output when redistributing a build so the license files
 stay with the game.
+
+## Basaltwater builds and preview
+
+The [manifest](../../basaltwater.json) uses the same Linux packager for CI
+and the Godot Web component. Install both export templates, the packaging
+tools above and Python 3.10+. The build downloads the pinned engine notices.
+The Bash scripts use Godot 4.7.2 stable on PATH or a matching installation
+under `/opt/godot/releases`. Set `GODOT` to select the executable explicitly.
+
+```sh
+basaltw manifest validate --json
+basaltw manifest check --json
+basaltw manifest ci --dry-run --json
+basaltw manifest ci --json
+```
+
+CI packages both builds, runs the isolated scene tests and verifies the ZIP
+checksums. Only `build/release/web` is site content. For an authorized preview
+refresh, check `basaltwater-web routes --json` and match the previous receipt
+and output to this checkout. Set `SITE` to that existing site name. Run CI
+on the intended revision, then publish its packaged files unchanged.
+
+```sh
+basaltwater-web publish site "${SITE:?existing preview name}" --project . \
+  --profile godot --no-build --output build/release/web --verify --json
+basaltwater-web site doctor "$SITE" --json
+basaltwater-web site verify "$SITE" --project . --output build/release/web --json
+```
+
+Confirm the served artifacts match and play through startup at the returned
+client URL. Keep access settings and private addresses outside the repository.
+Storefront mappings require actual channel and account details. The manifest
+declares English for release communications and does not configure a storefront.
 
 ## Publishing a release
 
@@ -72,13 +107,13 @@ git push origin refs/tags/v0.4.1
 The [release workflow](../../.github/workflows/release.yml) reruns CI on the tagged
 commit, then checks that the commit is on `main` and that the game and Windows
 versions match the tag. It builds the Windows x86-64 ZIP and Web export,
-publishes the ZIP to GitHub Releases, and deploys the Web export to Pages if
+publishes both ZIPs and the checksum file to GitHub Releases, and deploys the Web export to Pages if
 the tag is GitHub's latest release. Pages uses **GitHub Actions** as its source.
 The `github-pages` environment allows tags matching
 `v[0-9]*.[0-9]*.[0-9]*`.
 
-Check the Actions run, the Windows ZIP in Releases, and the version shown in
-the Web game's main menu. Confirm the license files are present in the ZIP
+Check the Actions run, both ZIPs and checksums in Releases, and the version shown in
+the Web game's main menu. Confirm the license files are present in both ZIPs
 and accessible alongside the Web build. The site also publishes
 [`version.txt`](https://bluehexagons.github.io/snakeproject/version.txt) for an
 HTTP check.
