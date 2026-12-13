@@ -1,0 +1,35 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="1240" height="304" viewBox="0 0 620 152">
+  <defs>
+    <linearGradient id="ice" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".54" stop-color="#eefeff"/>
+      <stop offset="1" stop-color="#8beaff"/>
+    </linearGradient>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#fff49a"/><stop offset=".48" stop-color="#ffdc50"/>
+      <stop offset="1" stop-color="#ffa52e"/>
+    </linearGradient>
+    <path id="snake" fill-rule="evenodd" d="M74 0H21Q0 0 0 20V38Q0 52 16 55L44 60V71H0V94H52Q74 94 74 74V55Q74 41 58 38L30 33V23H74Z
+    M83 94V0H112L139 44V0H166V94H138L110 49V94Z
+    M170 94L191 12Q194 0 206 0H234Q246 0 249 12L270 94H239L235 76H204L200 94ZM210 54H229L222 23H217Z
+    M275 0H305V34H312L332 0H366L336 45L367 94H332L312 58H305V94H275Z
+    M371 0H444V23H401V35H438V58H401V71H444V94H371Z"/>
+    <path id="dimension" fill-rule="evenodd" d="M462 0H513Q534 0 534 20V33Q534 44 523 47Q534 51 534 62V74Q534 94 513 94H462V71H504V58H472V36H504V23H462Z
+    M543 0H589Q620 0 620 29V65Q620 94 589 94H543ZM573 24V70H582Q590 70 590 61V33Q590 24 582 24Z"/>
+  </defs>
+  <g transform="translate(23 34) skewY(-2.4) skewX(-10) scale(.94 1)" stroke-linejoin="round">
+    <g fill="#040d2b" stroke="#040d2b" stroke-width="16">
+      <use xlink:href="#snake" y="12"/><use xlink:href="#dimension" y="12"/>
+      <use xlink:href="#snake"/><use xlink:href="#dimension"/>
+    </g>
+    <g stroke-width="5" transform="translate(0 10)">
+      <use xlink:href="#snake" fill="#1673d9" stroke="#1673d9"/>
+      <use xlink:href="#dimension" fill="#cc4a21" stroke="#cc4a21"/>
+    </g>
+    <g stroke-width="5" transform="translate(0 5)">
+      <use xlink:href="#snake" fill="#38b8fc" stroke="#38b8fc"/>
+      <use xlink:href="#dimension" fill="#ff8529" stroke="#ff8529"/>
+    </g>
+    <use xlink:href="#snake" fill="url(#ice)" stroke="#fff" stroke-width="4"/>
+    <use xlink:href="#dimension" fill="url(#gold)" stroke="#fff195" stroke-width="4"/>
+  </g>
+</svg>

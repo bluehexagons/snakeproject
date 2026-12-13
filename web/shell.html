@@ -9,7 +9,7 @@
 		:root {
 			color-scheme: dark;
 			font-family: system-ui, sans-serif;
-			background: #080e1d;
+			background: #050a1e;
 			color: #e6f6ff;
 		}
 
@@ -30,8 +30,8 @@
 			display: grid;
 			place-items: center;
 			padding: 12px;
-			background: radial-gradient(ellipse at 20% 18%, #164050, transparent 56%),
-				radial-gradient(ellipse at 80% 82%, #32204e, transparent 54%), #080e1d;
+			background: radial-gradient(ellipse at 20% 18%, #151644, transparent 56%),
+				radial-gradient(ellipse at 80% 82%, #103466, transparent 54%), #050a1e;
 			transition: opacity 260ms ease-in-out;
 		}
 
@@ -84,12 +84,12 @@
 
 		progress::-webkit-progress-value {
 			border-radius: inherit;
-			background: linear-gradient(90deg, #74bfd8, #b5f0ff);
+			background: linear-gradient(90deg, #ff9e2b, #ffde60);
 		}
 
 		progress::-moz-progress-bar {
 			border-radius: inherit;
-			background: linear-gradient(90deg, #74bfd8, #b5f0ff);
+			background: linear-gradient(90deg, #ff9e2b, #ffde60);
 		}
 
 		progress:indeterminate {
@@ -98,6 +98,17 @@
 
 		progress[hidden] {
 			display: none;
+		}
+
+		#retry {
+			margin-top: 20px;
+			background: #ffcc47;
+			color: #0c1638;
+			border: 0;
+			border-radius: 9px;
+			padding: 14px 24px;
+			font: bold 1rem system-ui, sans-serif;
+			cursor: pointer;
 		}
 
 		@media (prefers-reduced-motion: reduce) {
@@ -117,6 +128,7 @@
 			<h1>Snake 3D</h1>
 			<p id="startup-status" role="status">Loading the game…</p>
 			<progress id="startup-progress" aria-label="Game download progress"></progress>
+			<button id="retry" hidden>Try again</button>
 			<noscript><p>Enable JavaScript to play Snake 3D.</p></noscript>
 		</div>
 	</div>
@@ -128,8 +140,14 @@
 		const status = document.getElementById('startup-status');
 		const progress = document.getElementById('startup-progress');
 
+		const retry = document.getElementById('retry');
+		retry.addEventListener('click', () => location.reload());
+
 		async function startGame() {
 			try {
+				if (typeof Engine === 'undefined') {
+					throw new Error('The game engine did not download.');
+				}
 				const missing = Engine.getMissingFeatures({ threads: $GODOT_THREADS_ENABLED });
 				if (missing.length) {
 					throw new Error('This browser is missing ' + missing.join(', ') + '.');
@@ -158,8 +176,11 @@
 				canvas.focus();
 			} catch (error) {
 				console.error(error);
+				startup.classList.remove('revealed');
 				progress.hidden = true;
-				status.textContent = 'Could not start Snake 3D. ' + (error.message || error);
+				retry.hidden = false;
+				retry.focus();
+				status.textContent = 'Could not start Snake 3D. ' + (error?.message || error);
 			}
 		}
 

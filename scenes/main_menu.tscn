@@ -1,137 +1,158 @@
-[gd_scene load_steps=6 format=3 uid="uid://brxsk2ks8iyg6"]
+[gd_scene format=3 uid="uid://brxsk2ks8iyg6"]
 
-[ext_resource type="Script" uid="uid://dwopllc81wn6g" path="res://scripts/main_menu.gd" id="1_script"]
-
+[ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_script"]
 [ext_resource type="Theme" path="res://resources/arena_theme.tres" id="2_theme"]
 [ext_resource type="Shader" path="res://shaders/menu_backdrop.gdshader" id="3_backdrop"]
-[ext_resource type="Material" path="res://resources/menu_glass.tres" id="menu_glass"]
+[ext_resource type="Script" path="res://scripts/menu_snake.gd" id="snake"]
+[ext_resource type="Script" path="res://scripts/sound_button.gd" id="sound"]
+[ext_resource type="Texture2D" path="res://artwork/face.svg" id="face"]
+[ext_resource type="Texture2D" path="res://artwork/gem.svg" id="gem"]
+[ext_resource type="Texture2D" path="res://artwork/title.svg" id="title"]
+[ext_resource type="Texture2D" path="res://artwork/play.svg" id="play"]
+[ext_resource type="Texture2D" path="res://artwork/help.svg" id="help"]
+[ext_resource type="Texture2D" path="res://artwork/trophy.svg" id="trophy"]
 
 [sub_resource type="ShaderMaterial" id="BackgroundMaterial"]
 shader = ExtResource("3_backdrop")
 
 [node name="MainMenu" type="Control"]
-layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_script")
 
 [node name="Background" type="ColorRect" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
 material = SubResource("BackgroundMaterial")
-
-[node name="Panel" type="Panel" parent="."]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -180.0
-offset_top = -218.0
-offset_right = 180.0
-offset_bottom = 218.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="GlassReflection" type="ColorRect" parent="Panel"]
-layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 7.0
-offset_top = 3.0
-offset_right = -7.0
-offset_bottom = -7.0
 mouse_filter = 2
-material = ExtResource("menu_glass")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Panel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 20.0
-offset_top = 16.0
-offset_right = -20.0
-offset_bottom = -42.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="Snake" type="Control" parent="."]
+mouse_filter = 2
+script = ExtResource("snake")
+
+[node name="Face" type="TextureRect" parent="Snake"]
+offset_right = 264.0
+offset_bottom = 264.0
+mouse_filter = 2
+texture = ExtResource("face")
+expand_mode = 1
+
+[node name="Gem" type="TextureRect" parent="Snake"]
+offset_left = -4.0
+offset_top = 287.0
+offset_right = 166.0
+offset_bottom = 457.0
+pivot_offset = Vector2(85, 85)
+mouse_filter = 2
+texture = ExtResource("gem")
+expand_mode = 1
+
+[node name="Menu" type="VBoxContainer" parent="."]
+z_index = 20
 theme_override_constants/separation = 16
+
+[node name="Title" type="TextureRect" parent="Menu"]
+texture = ExtResource("title")
+expand_mode = 1
+stretch_mode = 5
+accessibility_name = "Snake 3D"
+
+[node name="Best" type="HBoxContainer" parent="Menu"]
 alignment = 1
+theme_override_constants/separation = 10
 
-[node name="TitleLabel" type="Label" parent="Panel/VBoxContainer"]
-layout_mode = 2
-size_flags_vertical = 0
-theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.3)
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 48
-text = "Snake 3D"
-horizontal_alignment = 1
+[node name="Trophy" type="TextureRect" parent="Menu/Best"]
+texture = ExtResource("trophy")
+stretch_mode = 3
 
-[node name="InstructionsLabel" type="Label" parent="Panel/VBoxContainer"]
-layout_mode = 2
-size_flags_vertical = 0
-theme_override_colors/font_color = Color(0.76, 0.85, 0.91, 1)
-theme_override_font_sizes/font_size = 15
-text = "Collect glowing food. Avoid red walls and rocks."
-horizontal_alignment = 1
-autowrap_mode = 2
+[node name="Score" type="Label" parent="Menu/Best"]
+theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
+theme_override_font_sizes/font_size = 19
+text = "Best score  0"
 
-[node name="BestScoreLabel" type="Label" parent="Panel/VBoxContainer"]
-layout_mode = 2
-size_flags_vertical = 0
-theme_override_colors/font_color = Color(1, 0.87, 0.57, 1)
-theme_override_font_sizes/font_size = 16
-text = "Best score  ·  0"
-horizontal_alignment = 1
+[node name="Actions" type="VBoxContainer" parent="Menu"]
+size_flags_horizontal = 4
+theme_override_constants/separation = 14
 
-[node name="ContinueButton" type="Button" parent="Panel/VBoxContainer"]
+[node name="Continue" type="Button" parent="Menu/Actions"]
+theme_type_variation = &"PrimaryButton"
 mouse_default_cursor_shape = 2
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
+theme_override_font_sizes/font_size = 21
 text = "Continue"
+icon = ExtResource("play")
 
-[node name="NewRunActions" type="BoxContainer" parent="Panel/VBoxContainer"]
-layout_mode = 2
-theme_override_constants/separation = 12
-vertical = true
-
-[node name="NewGameButton" type="Button" parent="Panel/VBoxContainer/NewRunActions"]
+[node name="NewGame" type="Button" parent="Menu/Actions"]
 mouse_default_cursor_shape = 2
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-size_flags_horizontal = 3
 text = "New Game"
 
-[node name="QuitButton" type="Button" parent="Panel/VBoxContainer/NewRunActions"]
+[node name="Help" type="Button" parent="Menu/Actions"]
 mouse_default_cursor_shape = 2
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "How to Play"
+icon = ExtResource("help")
+
+[node name="Quit" type="Button" parent="Menu/Actions"]
+mouse_default_cursor_shape = 2
+flat = true
 text = "Quit"
 
-[node name="VersionLabel" type="Label" parent="Panel"]
-layout_mode = 1
-anchors_preset = 12
+[node name="Sound" type="Button" parent="."]
+z_index = 20
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -64.0
+offset_right = -16.0
+offset_top = 16.0
+offset_bottom = 64.0
+mouse_default_cursor_shape = 2
+icon_alignment = 1
+script = ExtResource("sound")
+
+[node name="Version" type="Label" parent="."]
 anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = -37.0
+offset_bottom = -12.0
+theme_override_colors/font_color = Color(0.54, 0.66, 0.82, 1)
+theme_override_font_sizes/font_size = 14
+
+[node name="Overlay" type="ColorRect" parent="."]
+z_index = 25
+visible = false
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -34.0
-offset_bottom = -12.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.63, 0.75, 0.83, 1)
-theme_override_font_sizes/font_size = 13
+color = Color(0.012, 0.023, 0.071, 0.8)
+
+[node name="Dialog" type="PanelContainer" parent="Overlay"]
+
+[node name="Padding" type="MarginContainer" parent="Overlay/Dialog"]
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_bottom = 22
+
+[node name="Content" type="VBoxContainer" parent="Overlay/Dialog/Padding"]
+theme_override_constants/separation = 14
+
+[node name="Heading" type="Label" parent="Overlay/Dialog/Padding/Content"]
+theme_override_font_sizes/font_size = 26
 horizontal_alignment = 1
-vertical_alignment = 1
+
+[node name="Text" type="Label" parent="Overlay/Dialog/Padding/Content"]
+autowrap_mode = 3
+
+[node name="Back" type="Button" parent="Overlay/Dialog/Padding/Content"]
+theme_type_variation = &"PrimaryButton"
+mouse_default_cursor_shape = 2
+custom_minimum_size = Vector2(0, 48)
+text = "Back"
+
+[node name="Replace" type="Button" parent="Overlay/Dialog/Padding/Content"]
+mouse_default_cursor_shape = 2
+custom_minimum_size = Vector2(0, 48)
+text = "Replace saved run"

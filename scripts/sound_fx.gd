@@ -10,6 +10,8 @@ const MIN_IMPACT_IMPULSE = 0.72
 const CONTACT_COOLDOWN_FRAMES = 9
 const PICKUP_SCALE = [0, 2, 4, 7, 9]
 
+var muted := false
+var _settings_path: String
 var _clips: Dictionary[Cue, AudioStreamWAV]
 var _impact_voices: Array[AudioStreamPlayer] = []
 var _cue_voices: Array[AudioStreamPlayer] = []
@@ -22,6 +24,10 @@ var _random = RandomNumberGenerator.new()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_settings_path = GameState.save_file_path.get_base_dir().path_join("sound.cfg")
+	var settings := ConfigFile.new()
+	if settings.load(_settings_path) == OK:
+		muted = settings.get_value("sound", "muted", false) == true
 	_random.randomize()
 	# Cache PCM clips so impacts only need to schedule a voice during play.
 	_clips = {
@@ -44,8 +50,18 @@ func _make_voices(count: int) -> Array[AudioStreamPlayer]:
 		voices.append(voice)
 	return voices
 
+func set_muted(value: bool) -> void:
+	muted = value
+	if muted:
+		for voice in _impact_voices + _cue_voices:
+			voice.stop()
+	var settings := ConfigFile.new()
+	settings.set_value("sound", "muted", muted)
+	if settings.save(_settings_path) != OK:
+		push_warning("Unable to save sound preference")
+
 func play(cue: Cue, gain: float = 1.0, pitch_scale: float = 1.0) -> void:
-	if gain <= 0.0:
+	if muted or gain <= 0.0:
 		return
 	var voices := _impact_voices if cue in [Cue.BODY_TAP, Cue.ROCK_TAP] else _cue_voices
 	var voice := voices[0]

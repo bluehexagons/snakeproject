@@ -165,7 +165,21 @@ func _check_arena_loading() -> bool:
 		push_error("Could not open the main menu for the loading transition check")
 		return false
 	await tree.scene_changed
-	tree.current_scene.on_new_game_pressed()
+	await tree.process_frame
+	var menu := tree.current_scene
+	menu.help_button.pressed.emit()
+	if not menu.back_button.has_focus() or menu.new_game_button.is_visible_in_tree():
+		push_error("The guide did not take menu focus")
+		return false
+	menu.back_button.pressed.emit()
+	if not menu.help_button.has_focus():
+		push_error("Back did not return to How to Play")
+		return false
+	menu.get_node("Sound").pressed.emit()
+	if not SoundFx.muted:
+		push_error("Sound button did not mute")
+		return false
+	menu.on_new_game_pressed()
 	if not ArenaLoading.screen.visible or not tree.paused:
 		push_error("New Game did not show the loading screen and suspend the old scene")
 		return false
@@ -181,7 +195,17 @@ func _check_arena_loading() -> bool:
 		push_error("Returning to the main menu did not cover and suspend the arena")
 		return false
 	await ArenaLoading.transition_finished
-	tree.current_scene.continue_button.pressed.emit()
+	menu = tree.current_scene
+	menu.on_new_game_pressed()
+	if not menu.back_button.has_focus() or ArenaLoading.is_transitioning() or not SoundFx.muted:
+		push_error("New Game bypassed Cancel or returning to the menu reset sound")
+		return false
+	menu.back_button.pressed.emit()
+	if not menu.new_game_button.has_focus() or GameState.load_game_state().score != 87:
+		push_error("Cancel did not keep the saved run and restore New Game focus")
+		return false
+	menu.get_node("Sound").pressed.emit()
+	menu.continue_button.pressed.emit()
 	await ArenaLoading.transition_finished
 	arena = tree.current_scene
 	if arena.score != 87 or tree.paused:

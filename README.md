@@ -16,6 +16,9 @@ On Windows, extract the ZIP and run `snake3d.exe` from the extracted folder.
 | Touch | Touch the playfield and drag in the direction you want to move | Pause button | Camera button |
 | Gamepad | Left stick or D-pad | Start/Menu | Y / Triangle |
 
+Choose **How to Play** for a quick guide. The speaker button remembers your
+sound preference between sessions.
+
 Switch between overhead and angled views with the camera control. Navigate
 menus with the arrow keys, Tab, and Enter, or the D-pad and A / Cross.
 
@@ -39,7 +42,7 @@ and saves the run. You can also return to the main menu from the pause menu
 and choose **Continue** later. If saving fails while you try to leave, the
 game stays paused so you can try again.
 
-**New Game** replaces the saved run, and **Retry** starts a fresh run after
+**New Game** asks before replacing a saved run, and **Retry** starts a fresh run after
 a loss. Your best score carries over. In the browser, use the same site and
 browser profile to continue. On Windows, saves live in
 `%APPDATA%\Godot\app_userdata\snake3d`.

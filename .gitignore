@@ -12,6 +12,7 @@ save_game.dat.tmp
 best_score.dat
 best_score.dat.bak
 best_score.dat.tmp
+sound.cfg
 
 # Python verification
 __pycache__/
