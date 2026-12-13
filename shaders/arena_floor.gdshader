@@ -1,11 +1,11 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_never;
 
-uniform vec4 glass_color : source_color = vec4(0.06, 0.19, 0.38, 1.0);
-uniform vec4 light_glass : source_color = vec4(0.08, 0.23, 0.43, 1.0);
-uniform vec4 seam_color : source_color = vec4(0.047, 0.085, 0.14, 1.0);
-uniform vec4 inlay_color : source_color = vec4(0.53, 0.57, 0.43, 1.0);
-uniform float glass_opacity : hint_range(0.0, 1.0) = 0.63;
+uniform vec4 glass_color : source_color = vec4(0.032, 0.16, 0.205, 1.0);
+uniform vec4 light_glass : source_color = vec4(0.041, 0.193, 0.235, 1.0);
+uniform vec4 seam_color : source_color = vec4(0.014, 0.055, 0.065, 1.0);
+uniform vec4 inlay_color : source_color = vec4(0.76, 0.60, 0.26, 1.0);
+uniform float glass_opacity : hint_range(0.0, 1.0) = 0.86;
 
 const float TILE_SIZE = 22.0 / 6.0;
 const float TILE_RADIUS = 0.13;
@@ -34,7 +34,19 @@ void fragment() {
 
 	vec3 glass = mix(glass_color.rgb, light_glass.rgb, mod(tile.x + tile.y, 2.0));
 	float lip = stroke(min(cell.x, cell.y) * TILE_SIZE, 0.081) * (1.0 - seam);
-	glass += inlay_color.rgb * lip * 0.055;
+	// Light catches the opposite edges of the recessed panes. A faint
+	// double cut at each corner keeps the middle free for moving pieces.
+	vec2 folded = abs(cell - 0.5);
+	float bevel = 1.0 - smoothstep(0.05, 0.19, distance_to_seam);
+	float groove = stroke(abs(distance_to_seam - 0.23), 0.015);
+	float corner_cut = folded.x + folded.y;
+	float diamond = stroke(abs(corner_cut - 0.84), 0.009) + stroke(abs(corner_cut - 0.76), 0.006);
+	float shine = max(0.0, 0.45 - cell.x * 0.30 - cell.y * 0.40);
+	glass += vec3(0.15,0.37,0.33) * (lip * 0.19 + bevel * shine + groove * 0.10 + diamond * 0.18);
+	glass *= 1.0 - bevel * 0.27;
+	float reflection = p.x + p.y * 0.48 + cell.x * 0.14 + sin(TIME * 0.28) * 0.48;
+	glass += vec3(0.064, 0.12, 0.12) * (0.55 * exp(-0.34 * abs(reflection + 5.0))
+		+ 0.26 * exp(-1.4 * abs(reflection - 6.0)));
 
 	vec2 edge = abs(p);
 	float long_axis = max(edge.x, edge.y);
@@ -45,6 +57,6 @@ void fragment() {
 	float inlay = corner * 0.76 + side_marks * 0.58;
 	ALBEDO = mix(mix(glass, seam_color.rgb, seam), inlay_color.rgb, inlay);
 	ALPHA = mix(glass_opacity, 0.98, max(seam, inlay));
-	ROUGHNESS = mix(0.50 - lip * 0.08, 0.80, seam);
-	SPECULAR = 0.35;
+	ROUGHNESS = mix(0.31 - lip * 0.08, 0.66, seam);
+	SPECULAR = 0.47;
 }

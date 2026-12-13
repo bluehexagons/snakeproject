@@ -10,7 +10,7 @@ float softbox(vec3 ray, vec3 direction, vec2 size) {
 
 void sky() {
 	// Keep the visible backdrop dark and bake the static studio lights into
-	// the radiance cubemap for the ceramic glaze and rail.
+	// the radiance cubemap for the beveled tiles and rail.
 	COLOR = vec3(0.009, 0.014, 0.021);
 	if (AT_CUBEMAP_PASS) {
 		COLOR += vec3(0.10, 0.13, 0.17) * smoothstep(-0.4, 0.9, EYEDIR.y);

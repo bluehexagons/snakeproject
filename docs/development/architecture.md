@@ -53,17 +53,26 @@ view-dependent reflections for the snake, rocks, and food. It uses procedural
 highlights without a screen texture, so moving bodies share the same shader
 under Compatibility rendering. Physics objects keep their tint and impact
 flash in per-object materials while sharing their meshes. The arena pairs
-[translucent blue glass tiles](../../shaders/arena_floor.gdshader) with a
-beveled ceramic base, a glass trim band, and hazard rails. The tiles draw
-before the other transparent surfaces so the snake, rocks, and food stay
-visible above the backdrop. The arena, title and loading screens share a
-[procedural star field](../../shaders/space.gdshaderinc). The title scene
-uses [animated beads](../../scripts/menu_snake.gd) with vector artwork.
+[etched glass tiles](../../shaders/arena_floor.gdshader) with a
+[fluted frame](../../shaders/arena_frame.gdshader) and ruby hazard rails.
+The tiles draw before the other transparent surfaces so the snake, rocks,
+and gold pickups stay visible. The arena, title and loading screens share a
+[cut glass backdrop](../../shaders/cut_glass.gdshaderinc).
 A [studio sky](../../shaders/studio_sky.gdshader) supplies static environment
 reflections. The warm key light casts shadows from the rail and low-poly
 proxies attached to the glass bodies. This lets the bodies stay translucent
 while their silhouettes can still anchor them to the floor.
 
+The [title serpent](../../scripts/menu_snake.gd) sweeps a tapered ribbon along
+a Bézier curve once at startup. Its vertex colors encode the transverse axis
+and distance along the curve. The [scale shader](../../shaders/serpent.gdshader)
+uses these to light the facets and soften fine details at the tail. The head,
+dial, lettering, icons and interface borders are layered Inkscape SVGs in
+[artwork](../../artwork/). Keep the view boxes when editing the paths. The
+button and panel borders use nine-slice margins to preserve their corners.
+
+The loading screen sets its theme at runtime because Godot loads autoload
+scenes before it imports SVGs on a fresh checkout.
 The main menu and HUD share [the arena theme](../../resources/arena_theme.tres)
 for panel and button styling. The HUD projects the head and lethal body
 and rock positions onto the screen, keeping their marks readable at both

@@ -1,10 +1,11 @@
-[gd_scene load_steps=22 format=3 uid="uid://b6s0if4c7k0x"]
+[gd_scene load_steps=23 format=3 uid="uid://b6s0if4c7k0x"]
 
 [ext_resource type="Script" uid="uid://yumb31ci6jtu" path="res://scripts/game_manager.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://dbkt4gaf6xf28" path="res://scenes/ui.tscn" id="2_ui"]
 [ext_resource type="PackedScene" uid="uid://7fw1r87o02d1" path="res://scenes/barrier.tscn" id="3_barrier"]
 [ext_resource type="Script" uid="uid://c26bb7iob8nhs" path="res://scripts/game_camera.gd" id="camera_script"]
 
+[ext_resource type="Shader" path="res://shaders/arena_frame.gdshader" id="frame_shader"]
 [ext_resource type="Shader" path="res://shaders/arena_floor.gdshader" id="5_floor"]
 [ext_resource type="Shader" path="res://shaders/arena_backdrop.gdshader" id="6_backdrop"]
 [ext_resource type="Script" path="res://scripts/arena_border.gd" id="7_border_script"]
@@ -53,9 +54,8 @@ material = SubResource("FloorMaterial")
 [sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
 size = Vector3(22, 0.1, 22)
 
-[sub_resource type="StandardMaterial3D" id="FrameMaterial"]
-albedo_color = Color(0.70, 0.59, 0.46, 1)
-roughness = 0.51
+[sub_resource type="ShaderMaterial" id="FrameMaterial"]
+shader = ExtResource("frame_shader")
 
 [sub_resource type="ShaderMaterial" id="TrimMaterial"]
 shader = ExtResource("9_glass")
@@ -113,6 +113,7 @@ material_override = SubResource("RailMaterial")
 rotation = Vector3(-1.08, -0.98, 0)
 light_color = Color(1, 0.92, 0.79, 1)
 light_energy = 1.26
+light_specular = 0.08
 shadow_enabled = true
 shadow_bias = 0.10
 shadow_normal_bias = 0.52

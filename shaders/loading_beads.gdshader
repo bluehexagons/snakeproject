@@ -2,17 +2,16 @@ shader_type canvas_item;
 
 void fragment() {
 	vec2 point = UV * vec2(152.0, 36.0);
-	vec2 bead = vec2(mod(point.x - 6.0, 28.0) - 14.0, point.y - 18.0);
+	vec2 gem = vec2(mod(point.x - 6.0, 28.0) - 14.0, point.y - 18.0);
 	float index = floor((point.x - 6.0) / 28.0);
-	float wave = pow(0.5 + 0.5 * cos(TIME * 8.0 - index * 1.15), 2.0);
-	bead.y += wave * 3.5;
-	float distance_to_center = length(bead);
-	float glass = 1.0 - smoothstep(7.5, 8.5, distance_to_center);
-	float rim = smoothstep(5.6, 8.0, distance_to_center) * glass;
-	float glint = exp(-length(bead - vec2(-2.5, -3.0)) * 0.62) * glass;
-	vec3 tint = mix(vec3(0.31, 0.65, 0.84), vec3(0.69, 0.85, 1.0), wave);
-	vec3 color = tint * (0.42 + wave * 0.43 + rim * 0.24) + glint * 0.47;
-	float halo = exp(-distance_to_center * 0.31) * wave * 0.78;
+	float wave = pow(0.5 + 0.5 * cos(TIME * 6.0 - index * 1.15), 2.0);
+	float size = abs(gem.x) * 1.2 + abs(gem.y);
+	float edge = 1.0 - smoothstep(10.0, 11.5, size);
+	float crown = 1.0 - smoothstep(5.0, 6.0, size);
+	float band = 1.0 - smoothstep(0.5, 1.6, abs(size - 9.0));
+	float facet = 0.68 + 0.27 * sign(gem.x - gem.y) * (1.0 - crown);
+	vec3 tint = mix(vec3(0.16,0.89,0.72), vec3(1.0,0.92,0.53), wave);
+	vec3 color = tint * (facet + wave * 0.33) + vec3(0.6,0.83,0.8) * band;
 	float bounded = step(0.0, index) * step(index, 4.0);
-	COLOR *= vec4(color, (glass * (0.45 + wave * 0.45) + halo) * bounded);
+	COLOR *= vec4(color, (edge + exp(-size * 0.17) * wave) * bounded);
 }

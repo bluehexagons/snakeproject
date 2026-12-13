@@ -9,8 +9,8 @@
 		:root {
 			color-scheme: dark;
 			font-family: system-ui, sans-serif;
-			background: #050a1e;
-			color: #e6f6ff;
+			background: #030e10;
+			color: #defff5;
 		}
 
 		html, body {
@@ -30,8 +30,8 @@
 			display: grid;
 			place-items: center;
 			padding: 12px;
-			background: radial-gradient(ellipse at 20% 18%, #151644, transparent 56%),
-				radial-gradient(ellipse at 80% 82%, #103466, transparent 54%), #050a1e;
+			background: radial-gradient(ellipse at 20% 18%, #104345, transparent 56%),
+				radial-gradient(ellipse at 80% 82%, #123937, transparent 54%), #030e10;
 			transition: opacity 260ms ease-in-out;
 		}
 
@@ -44,24 +44,29 @@
 			width: min(100%, 320px);
 			padding: 24px;
 			text-align: center;
-			border: 1px solid #87c7f16b;
-			border-top-color: #a8e3ffbd;
-			border-radius: 16px;
-			box-shadow: inset 0 1px 16px #7bd6ff23, 0 16px 44px #0006;
-			background: linear-gradient(153deg, #77c5ed22, transparent 46%), #0b1528cc;
+			border: 1px solid #bd9257;
+			border-top-color: #fff0b9;
+			outline: 1px solid #58948b;
+			outline-offset: -6px;
+			border-radius: 4px;
+			box-shadow: inset 0 1px 16px #63edce23, 0 16px 44px #0006;
+			background: linear-gradient(153deg, #6be8c822, transparent 46%), #061c20e6;
 		}
 
 		h1 {
 			margin: 0 0 8px;
 			font-size: 2rem;
 			line-height: 1.2;
-			letter-spacing: -0.025em;
+			font-family: Georgia, serif;
+			text-transform: uppercase;
+			letter-spacing: 0.1em;
+			text-shadow: 0 2px #25887c;
 		}
 
 		p {
 			margin: 0;
 			line-height: 1.4;
-			color: #c1d8e8;
+			color: #bddbd6;
 			overflow-wrap: anywhere;
 		}
 
@@ -73,23 +78,23 @@
 			margin: 20px auto 4px;
 			border: 0;
 			border-radius: 999px;
-			background: #344b65;
-			accent-color: #99e8ff;
+			background: #225254;
+			accent-color: #74ecd5;
 		}
 
 		progress::-webkit-progress-bar {
 			border-radius: inherit;
-			background: #344b65;
+			background: #225254;
 		}
 
 		progress::-webkit-progress-value {
 			border-radius: inherit;
-			background: linear-gradient(90deg, #ff9e2b, #ffde60);
+			background: linear-gradient(90deg, #d49738, #fff2bc, #edb85c);
 		}
 
 		progress::-moz-progress-bar {
 			border-radius: inherit;
-			background: linear-gradient(90deg, #ff9e2b, #ffde60);
+			background: linear-gradient(90deg, #d49738, #fff2bc, #edb85c);
 		}
 
 		progress:indeterminate {
@@ -102,9 +107,9 @@
 
 		#retry {
 			margin-top: 20px;
-			background: #ffcc47;
-			color: #0c1638;
-			border: 0;
+			background: linear-gradient(#39a68c, #04554a 48%, #093e39 50%, #077864);
+			color: #fff3cc;
+			border: 1px solid #f9d694;
 			border-radius: 9px;
 			padding: 14px 24px;
 			font: bold 1rem system-ui, sans-serif;

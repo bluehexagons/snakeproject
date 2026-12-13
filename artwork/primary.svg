@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="192"
+   height="60"
+   viewBox="0 0 192 60"
+   version="1.1"
+   id="svg22"
+   sodipodi:docname="primary.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview22"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1" />
+  <defs
+     id="defs12">
+    <linearGradient
+       id="rim"
+       x1="0"
+       x2="0"
+       y1="0"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#fff4c5"
+         id="stop1" />
+      <stop
+         offset="0.2"
+         stop-color="#896134"
+         id="stop2" />
+      <stop
+         offset="0.38"
+         stop-color="#fbdc98"
+         id="stop3" />
+      <stop
+         offset="0.57"
+         stop-color="#835628"
+         id="stop4" />
+      <stop
+         offset="0.83"
+         stop-color="#d6a75b"
+         id="stop5" />
+      <stop
+         offset="1"
+         stop-color="#fff7c9"
+         id="stop6" />
+    </linearGradient>
+    <linearGradient
+       id="primary"
+       x1="0"
+       x2="0"
+       y1="0"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#72eacf"
+         id="stop7" />
+      <stop
+         offset="0.14"
+         stop-color="#1e8e7e"
+         id="stop8" />
+      <stop
+         offset="0.46"
+         stop-color="#0c635e"
+         id="stop9" />
+      <stop
+         offset="0.47"
+         stop-color="#074b47"
+         id="stop10" />
+      <stop
+         offset="0.84"
+         stop-color="#086754"
+         id="stop11" />
+      <stop
+         offset="1"
+         stop-color="#3ad5ad"
+         id="stop12" />
+    </linearGradient>
+  </defs>
+  <g
+     inkscape:groupmode="layer"
+     inkscape:label="Mount"
+     id="g13">
+    <path
+       d="M13 1H179l12 12v34l-12 12H13l-12 -12V13Z"
+       fill="url(#rim)"
+       stroke="#071b20"
+       stroke-width="1.5"
+       id="path12" />
+    <path
+       d="M14 3H178l11 11v32l-11 11H14l-11 -11V14Z"
+       fill="#051e24"
+       stroke="none"
+       stroke-width="1"
+       id="path13" />
+  </g>
+  <g
+     inkscape:groupmode="layer"
+     inkscape:label="Cut glass"
+     id="g22">
+    <path
+       d="M14 5H178l9 9v32l-9 9H14l-9 -9V14Z"
+       fill="url(#primary)"
+       stroke="url(#rim)"
+       stroke-width="1"
+       id="path14" />
+    <path
+       d="M16 8H176l8 8v28l-8 8H16l-8 -8V16Z"
+       fill="none"
+       stroke="#79d8b7"
+       stroke-width="0.7"
+       id="path15" />
+    <path
+       d="M5 14L14 5L27 5L11 16L6 46Z"
+       fill="#75ead3"
+       stroke="none"
+       stroke-width="0"
+       opacity=".45"
+       id="path16" />
+    <path
+       d="M8 45L29 55H14L5 46Z"
+       fill="#29bba3"
+       stroke="none"
+       stroke-width="1"
+       id="path17" />
+    <path
+       style="fill:#67c7ac;stroke-linecap:round;stroke-linejoin:round"
+       d="M 11,20.550781 A 0.44999999,0.44999999 0 0 0 10.550781,21 V 39 A 0.44999999,0.44999999 0 0 0 11,39.449219 0.44999999,0.44999999 0 0 0 11.449219,39 V 21 A 0.44999999,0.44999999 0 0 0 11,20.550781 Z"
+       id="path18" />
+    <g
+       transform="translate(192 0) scale(-1 1)"
+       id="g21">
+      <path
+         d="M5 14L14 5L27 5L11 16L6 46Z"
+         fill="#75ead3"
+         stroke="none"
+         stroke-width="0"
+         opacity=".45"
+         id="path19" />
+      <path
+         d="M8 45L29 55H14L5 46Z"
+         fill="#29bba3"
+         stroke="none"
+         stroke-width="1"
+         id="path20" />
+      <path
+         style="fill:#67c7ac;stroke-linecap:round;stroke-linejoin:round"
+         d="M 11,20.550781 A 0.44999999,0.44999999 0 0 0 10.550781,21 V 39 A 0.44999999,0.44999999 0 0 0 11,39.449219 0.44999999,0.44999999 0 0 0 11.449219,39 V 21 A 0.44999999,0.44999999 0 0 0 11,20.550781 Z"
+         id="path21" />
+    </g>
+  </g>
+</svg>

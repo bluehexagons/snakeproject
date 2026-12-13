@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cl8h06rtrtyet"
-path="res://.godot/imported/face.svg-ed5596d6c72345e7666092f8845ca37b.ctex"
+uid="uid://d4ldle0nawod6"
+path="res://.godot/imported/dial.svg-d004b1639e90333f3ce6a6b7da3e0d29.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://artwork/face.svg"
-dest_files=["res://.godot/imported/face.svg-ed5596d6c72345e7666092f8845ca37b.ctex"]
+source_file="res://artwork/dial.svg"
+dest_files=["res://.godot/imported/dial.svg-d004b1639e90333f3ce6a6b7da3e0d29.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

@@ -11,7 +11,7 @@ func _ready() -> void:
 		_contour(11.50, 0.52, 0.36),
 		_contour(11.50, 0.52, 0.0),
 	])
-	# The ceramic base rolls inward above and below its inset glass band.
+	# The beveled frame rolls inward above and below its inset glass band.
 	$Frame.mesh = _build_mesh([
 		_contour(10.40, 0.06, -0.025),
 		_contour(12.05, 0.62, -0.025),

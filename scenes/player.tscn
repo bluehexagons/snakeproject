@@ -22,7 +22,7 @@ radius = 0.4
 
 [sub_resource type="StandardMaterial3D" id="EyeMaterial"]
 shading_mode = 0
-albedo_color = Color(0.94, 0.97, 0.98, 1)
+albedo_color = Color(1.0, 0.86, 0.47, 1)
 
 [sub_resource type="SphereMesh" id="EyeMesh"]
 material = SubResource("EyeMaterial")
@@ -73,7 +73,7 @@ mesh = SubResource("EyeMesh")
 
 [node name="Pupil" type="MeshInstance3D" parent="MeshInstance3D/LeftEye"]
 position = Vector3(0, 0.021, -0.015)
-scale = Vector3(1.42, 0.4, 1.55)
+scale = Vector3(0.96, 0.4, 1.8)
 cast_shadow = 0
 mesh = SubResource("PupilMesh")
 
@@ -88,7 +88,7 @@ mesh = SubResource("EyeMesh")
 
 [node name="Pupil" type="MeshInstance3D" parent="MeshInstance3D/RightEye"]
 position = Vector3(0, 0.021, -0.015)
-scale = Vector3(1.42, 0.4, 1.55)
+scale = Vector3(0.96, 0.4, 1.8)
 cast_shadow = 0
 mesh = SubResource("PupilMesh")
 

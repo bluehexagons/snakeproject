@@ -19,6 +19,8 @@ var was_paused := false
 var lost_focus := false
 
 func _ready() -> void:
+	# The editor loads autoload scenes before importing SVGs on a fresh checkout.
+	screen.theme = load("res://resources/arena_theme.tres")
 	back_button.pressed.connect(_dismiss_error)
 	screen.resized.connect(_fit_panel)
 	panel.resized.connect(_fit_panel)

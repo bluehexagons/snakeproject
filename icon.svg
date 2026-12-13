@@ -1,8 +1,125 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <rect x="3" y="3" width="122" height="122" rx="26" fill="#111c2a" stroke="#354d65" stroke-width="4"/>
-  <path d="M28 97h35a14 14 0 0 0 0-28H45a14 14 0 0 1 0-28h26"
-        fill="none" stroke="#4189c7" stroke-width="17" stroke-linecap="round"/>
-  <rect x="65" y="28" width="29" height="26" rx="8" fill="#62b9ef"/>
-  <path d="M86 36v10" stroke="#142e47" stroke-width="4" stroke-linecap="round"/>
-  <circle cx="108" cy="41" r="6" fill="#ffcb65"/>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="256"
+   height="256"
+   viewBox="0 0 128 128"
+   version="1.1"
+   id="svg16"
+   sodipodi:docname="icon.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview16"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1" />
+  <defs
+     id="defs12">
+    <linearGradient
+       id="gold"
+       x1="0"
+       x2="0.92"
+       y1="0"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#885427"
+         id="stop1" />
+      <stop
+         offset="0.1666"
+         stop-color="#ffe9a1"
+         id="stop2" />
+      <stop
+         offset="0.3333"
+         stop-color="#fffbd7"
+         id="stop3" />
+      <stop
+         offset="0.5"
+         stop-color="#b07a34"
+         id="stop4" />
+      <stop
+         offset="0.6666"
+         stop-color="#ffdf89"
+         id="stop5" />
+      <stop
+         offset="0.8333"
+         stop-color="#9c6132"
+         id="stop6" />
+      <stop
+         offset="1"
+         stop-color="#fff4c4"
+         id="stop7" />
+    </linearGradient>
+    <linearGradient
+       id="jade"
+       x1="0"
+       x2="1"
+       y1="0"
+       y2="0.26">
+      <stop
+         offset="0"
+         stop-color="#0a372f"
+         id="stop8" />
+      <stop
+         offset="0.25"
+         stop-color="#00cba9"
+         id="stop9" />
+      <stop
+         offset="0.5"
+         stop-color="#015264"
+         id="stop10" />
+      <stop
+         offset="0.75"
+         stop-color="#1dfed1"
+         id="stop11" />
+      <stop
+         offset="1"
+         stop-color="#005359"
+         id="stop12" />
+    </linearGradient>
+  </defs>
+  <g
+     inkscape:groupmode="layer"
+     inkscape:label="Stone"
+     id="g13">
+    <path
+       d="M22 4H106L124 22V106L106 124H22L4 106V22Z"
+       fill="#052128"
+       stroke="url(#gold)"
+       stroke-width="5"
+       id="path12" />
+    <path
+       d="M64 11l53 53 -53 53 -53 -53Z"
+       fill="none"
+       stroke="#2e746c"
+       stroke-width="2"
+       id="path13" />
+  </g>
+  <g
+     inkscape:groupmode="layer"
+     inkscape:label="Serpent"
+     id="g16">
+    <path
+       style="fill:url(#jade);stroke-linecap:round;stroke-linejoin:round"
+       d="M 66.007812,16.689453 C 46.227099,16.199413 25.389781,27.999254 28.591797,48.15625 c 0.654976,4.284623 3.017325,8.056104 5.888672,10.621094 2.881208,2.573799 6.175978,4.20634 9.595703,5.511718 6.83945,2.610758 14.470324,3.946238 21.533203,5.529297 7.062879,1.58306 13.481972,3.496712 16.992187,5.728516 3.510216,2.231804 4.424234,3.147906 3.941407,7.654297 -0.511879,4.777537 -2.441754,7.182944 -5.994141,9.267578 -3.552387,2.084634 -8.98584,3.247638 -14.775391,3.037109 C 59.983887,95.29533 53.917015,93.74475 49.333984,91.390625 44.750954,89.0365 41.947068,86.004178 41.078125,83.521484 a 7.5,7.5 0 0 0 -9.556641,-4.599609 7.5,7.5 0 0 0 -4.599609,9.556641 c 2.631057,7.517306 8.702171,12.734984 15.556641,16.255864 6.854469,3.52087 14.787597,5.47029 22.748046,5.75976 7.96045,0.28947 16.026997,-1.04752 22.91211,-5.08789 C 95.023785,101.36588 100.46891,94.021291 101.45703,84.798828 102.4742,75.305219 97.263222,67.096321 90.648437,62.890625 84.033653,58.684929 76.327746,56.848581 68.890625,55.181641 61.453504,53.5147 54.209378,52.10018 49.423828,50.273437 c -2.392775,-0.913371 -4.098005,-1.921455 -4.951172,-2.683593 -0.853166,-0.762138 -0.950118,-1.006 -1.054687,-1.703125 a 7.50075,7.50075 0 0 0 -0.01172,-0.07227 C 41.145131,31.682462 80.782716,23.114514 83.566406,43.992187 a 7.5,7.5 0 0 0 8.425781,6.441407 7.5,7.5 0 0 0 6.441407,-8.425782 C 96.151458,24.891795 81.400638,17.070789 66.007812,16.689453 Z"
+       id="path14" />
+    <path
+       d="M88 33l13 15 -13 15 -13 -15Z"
+       fill="#38d8b9"
+       stroke="url(#gold)"
+       stroke-width="2"
+       id="path15" />
+    <path
+       d="M88 43l4 6 -4 6 -4 -6Z"
+       fill="#073440"
+       stroke="none"
+       stroke-width="1"
+       id="path16" />
+  </g>
 </svg>

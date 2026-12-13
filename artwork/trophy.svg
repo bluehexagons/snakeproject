@@ -1,1 +1,86 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><path d="M7 5H2Q2 12 8 12M17 5H22Q22 12 16 12M12 14V20M8 21H16" stroke="#ffce55" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 2H19Q19 16 12 16Q5 16 5 2Z" fill="#ffce55"/><path d="M8 4H10L11 11Q9 11 8 4Z" fill="#fffac6"/></svg>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="24"
+   height="24"
+   viewBox="0 0 24 24"
+   version="1.1"
+   id="svg9"
+   sodipodi:docname="trophy.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview9"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1" />
+  <defs
+     id="defs7">
+    <linearGradient
+       id="gold"
+       x1="0"
+       x2="0.92"
+       y1="0"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#885427"
+         id="stop1" />
+      <stop
+         offset="0.1666"
+         stop-color="#ffe9a1"
+         id="stop2" />
+      <stop
+         offset="0.3333"
+         stop-color="#fffbd7"
+         id="stop3" />
+      <stop
+         offset="0.5"
+         stop-color="#b07a34"
+         id="stop4" />
+      <stop
+         offset="0.6666"
+         stop-color="#ffdf89"
+         id="stop5" />
+      <stop
+         offset="0.8333"
+         stop-color="#9c6132"
+         id="stop6" />
+      <stop
+         offset="1"
+         stop-color="#fff4c4"
+         id="stop7" />
+    </linearGradient>
+  </defs>
+  <g
+     inkscape:groupmode="layer"
+     inkscape:label="Handles"
+     id="g7">
+    <path
+       style="fill:#ecc38a;stroke-linecap:round;stroke-linejoin:round"
+       d="M 2,4.0996094 A 0.90008998,0.90008998 0 0 0 1.0996094,5 c 0,2.4833333 0.6348732,4.5079201 2.0136719,5.886719 C 4.4920799,12.265517 6.5166667,12.900391 9,12.900391 A 0.89999998,0.89999998 0 0 0 9.9003906,12 0.89999998,0.89999998 0 0 0 9,11.099609 c -2.1833333,0 -3.6587466,-0.531793 -4.6132813,-1.4863277 C 3.5874518,8.8140143 3.1678547,7.5399505 3.0253906,5.9003906 H 8 A 0.89999998,0.89999998 0 0 0 8.9003906,5 0.89999998,0.89999998 0 0 0 8,4.0996094 Z m 14,0 A 0.89999998,0.89999998 0 0 0 15.099609,5 0.89999998,0.89999998 0 0 0 16,5.9003906 h 4.974609 C 20.832145,7.5399505 20.412548,8.8140143 19.613281,9.6132813 18.658747,10.567816 17.183333,11.099609 15,11.099609 A 0.89999998,0.89999998 0 0 0 14.099609,12 0.89999998,0.89999998 0 0 0 15,12.900391 c 2.483333,0 4.50792,-0.634874 5.886719,-2.013672 C 22.265517,9.5079201 22.900391,7.4833333 22.900391,5 A 0.90008998,0.90008998 0 0 0 22,4.0996094 Z M 12,13.099609 A 0.89999998,0.89999998 0 0 0 11.099609,14 v 5 A 0.89999998,0.89999998 0 0 0 12,19.900391 0.89999998,0.89999998 0 0 0 12.900391,19 V 14 A 0.89999998,0.89999998 0 0 0 12,13.099609 Z m -5,7 A 0.89999998,0.89999998 0 0 0 6.0996094,21 0.89999998,0.89999998 0 0 0 7,21.900391 H 17 A 0.89999998,0.89999998 0 0 0 17.900391,21 0.89999998,0.89999998 0 0 0 17,20.099609 Z"
+       id="path7" />
+  </g>
+  <g
+     inkscape:groupmode="layer"
+     inkscape:label="Cup"
+     id="g9">
+    <path
+       d="M6 2H18L17 11L12 16L7 11Z"
+       fill="url(#gold)"
+       stroke="#ffe9ae"
+       stroke-width="1.1"
+       id="path8" />
+    <path
+       d="M12 3l3 5 -3 5 -3 -5Z"
+       fill="#fffacc"
+       stroke="none"
+       stroke-width="1"
+       id="path9" />
+  </g>
+</svg>

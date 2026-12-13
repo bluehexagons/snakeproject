@@ -15,7 +15,7 @@ config/version="0.5.0"
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 boot_splash/show_image=false
-boot_splash/bg_color=Color(0.019, 0.032, 0.071, 1)
+boot_splash/bg_color=Color(0.012, 0.055, 0.062, 1)
 config/icon="res://icon.svg"
 config/foreground_mode=0
 

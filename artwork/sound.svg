@@ -1,1 +1,86 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><path d="M2 8H6L12 3V21L6 16H2Z" fill="#ddf9ff"/><path d="M16 8Q20 12 16 16M19 5Q26 12 19 19" stroke="#ddf9ff" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="24"
+   height="24"
+   viewBox="0 0 24 24"
+   version="1.1"
+   id="svg9"
+   sodipodi:docname="sound.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview9"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1" />
+  <defs
+     id="defs7">
+    <linearGradient
+       id="frost"
+       x1="0"
+       x2="0"
+       y1="0"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#fcfffd"
+         id="stop1" />
+      <stop
+         offset="0.1666"
+         stop-color="#94f4de"
+         id="stop2" />
+      <stop
+         offset="0.40"
+         stop-color="#f8fffb"
+         id="stop3" />
+      <stop
+         offset="0.44"
+         stop-color="#66c1ba"
+         id="stop4" />
+      <stop
+         offset="0.75"
+         stop-color="#e2fbee"
+         id="stop5" />
+      <stop
+         offset="0.8333"
+         stop-color="#89d5c5"
+         id="stop6" />
+      <stop
+         offset="1"
+         stop-color="#fffff1"
+         id="stop7" />
+    </linearGradient>
+  </defs>
+  <g
+     inkscape:groupmode="layer"
+     inkscape:label="Horn"
+     id="g8">
+    <path
+       d="M2 9H6L12 3V21L6 15H2Z"
+       fill="url(#frost)"
+       stroke="#dafffa"
+       stroke-width="0.8"
+       id="path7" />
+    <path
+       d="M6 9L12 3V12L6 15Z"
+       fill="#62cbbd"
+       stroke="none"
+       stroke-width="1"
+       id="path8" />
+  </g>
+  <g
+     inkscape:groupmode="layer"
+     inkscape:label="Waves"
+     id="g9">
+    <path
+       style="fill:#dafff3;stroke-linecap:round;stroke-linejoin:round"
+       d="m 18.416016,4.4160156 a 0.82499999,0.82499999 0 0 0 0,1.1679688 C 20.652122,7.8200905 21.675781,9.9416667 21.675781,12 c 0,2.058333 -1.023659,4.179909 -3.259765,6.416016 a 0.82499999,0.82499999 0 0 0 0,1.167968 0.82499999,0.82499999 0 0 0 1.167968,0 C 22.014545,17.153424 23.324219,14.608333 23.324219,12 c 0,-2.6083333 -1.309674,-5.1534239 -3.740235,-7.5839844 a 0.82499999,0.82499999 0 0 0 -1.167968,0 z m -3,3 a 0.82499999,0.82499999 0 0 0 0,1.1679688 C 16.652122,9.8200905 17.175781,10.941667 17.175781,12 c 0,1.058333 -0.523659,2.179909 -1.759765,3.416016 a 0.82499999,0.82499999 0 0 0 0,1.167968 0.82499999,0.82499999 0 0 0 1.167968,0 C 18.014545,15.153424 18.824219,13.608333 18.824219,12 c 0,-1.608333 -0.809674,-3.1534239 -2.240235,-4.5839844 a 0.82499999,0.82499999 0 0 0 -1.167968,0 z"
+       id="path9" />
+  </g>
+</svg>

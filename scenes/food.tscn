@@ -12,8 +12,8 @@ shader_parameter/opacity = 0.95
 
 [sub_resource type="SphereMesh" id="CoreMesh"]
 material = SubResource("GlassMaterial")
-radius = 0.27
-height = 0.68
+radius = 0.315
+height = 0.75
 radial_segments = 4
 rings = 1
 

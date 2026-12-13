@@ -61,10 +61,11 @@ func _refresh_actions() -> void:
 func _layout() -> void:
 	wide = size.x > size.y * 1.13 and size.x >= 550
 	var width := clampf(size.x * 0.405 if wide else size.x - 40, 274, 590 if wide else 430)
+	$Corners.visible = wide and size.y > 570.0 and size.x > 920.0
 	var short := size.y < 530
 	menu.add_theme_constant_override("separation", 9 if short else 20)
 	actions.add_theme_constant_override("separation", 10 if short else 15)
-	$Menu/Title.custom_minimum_size = Vector2(width, width * 0.25)
+	$Menu/Title.custom_minimum_size = Vector2(width, width * 184 / 600)
 	for button: Button in actions.get_children():
 		button.custom_minimum_size = Vector2(maxf(width * 0.74, 242), 44 if short else 56)
 	$Menu/Actions/Quit.custom_minimum_size.y = 40
@@ -79,14 +80,14 @@ func _position_menu() -> void:
 	menu.scale = Vector2.ONE * fit
 	var extent := menu.size * fit
 	var center := Vector2(size.x * 0.275, size.y * 0.5)
-	var art_area := Rect2(size.x * 0.48, 0, size.x * 0.51, size.y)
+	var art_area := Rect2(size.x * 0.48, size.y * 0.064, size.x * 0.49, size.y * 0.872)
 	if not wide:
 		var room := size.y - extent.y - 46
-		var height := minf(room, size.x * 0.9)
+		var height := minf(room, size.x * 0.78)
 		if height < 135:
 			height = 0
 		center = Vector2(size.x * 0.5, (size.y + height - 20) * 0.5 if height else (size.y + 60) * 0.5)
-		art_area = Rect2(0, center.y - extent.y * 0.5 - height, size.x, height)
+		art_area = Rect2(0, center.y - extent.y * 0.5 - height - 8, size.x, height)
 	menu.position = (center - extent * 0.5).round()
 	var art_fit: Vector2 = art_area.size / snake.ART_SIZE
 	snake.visible = wide or art_area.size.y > 130
