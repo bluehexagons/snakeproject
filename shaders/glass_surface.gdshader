@@ -9,28 +9,41 @@ uniform float impact : hint_range(0.0, 1.0) = 0.0;
 
 uniform int scales : hint_enum("None", "Body", "Head") = 0;
 
+uniform mat3 skin_basis = mat3(1.0);
 varying vec3 local_normal;
+varying vec3 skin_normal;
 
 void vertex() {
 	local_normal = NORMAL;
+	skin_normal = skin_basis * NORMAL;
 }
 
-// Cut a few broad diamonds beneath the polished surface. Projecting from
-// the local crown keeps the pattern centered as the head turns and grows.
-vec3 scaled_glass(vec3 glass, vec3 n) {
-	vec2 p = n.xz;
-	vec2 grid = vec2(p.x + p.y, p.x - p.y) * 1.38;
+// Fold all six sides of the sphere onto the same diamond lattice.
+// Swapping or mirroring axes at a fold leaves the cut depth unchanged.
+vec3 scaled_glass(vec3 glass, vec3 n, vec3 skin) {
+	vec3 a = abs(skin);
+	float low = min(a.x, min(a.y, a.z));
+	float high = max(a.x, max(a.y, a.z));
+	vec2 panel = vec2(a.x + a.y + a.z - low - high, low);
+	vec2 grid = vec2(panel.x + panel.y, panel.x - panel.y) * 1.38;
 	vec2 cut = grid - floor(grid + 0.5);
 	float extent = max(abs(cut.x), abs(cut.y));
 	float bevel = abs(cut.x) > abs(cut.y) ? cut.x : -cut.y;
-	float pixel = max(fwidth(grid.x), fwidth(grid.y));
+	float pixel = 1.38 * length(fwidth(n));
 	float aa = clamp(pixel * 0.5, 0.02, 0.19);
 	float seam = smoothstep(0.43 - aa, 0.43 + aa, extent);
 	float facet = smoothstep(0.18 - aa, 0.18 + aa, extent);
 	float detail = smoothstep(0.26, 0.72, n.y) * (1.0 - smoothstep(0.32, 0.72, pixel));
-	vec3 enamel = glass * (1.18 - 0.50 * seam + facet * bevel * 0.72);
+	// One off-center vein gives a whole revolution a distinct rhythm.
+	float vein = dot(skin, vec3(0.48, 0.64, -0.60)) - 0.27;
+	float thread = 1.0 - smoothstep(0.035, 0.10 + aa, abs(vein));
+	float shade = 1.0 - smoothstep(0.02, 0.16 + aa, abs(vein - 0.18));
+	vec3 enamel = glass * (1.13 - 0.50 * seam + facet * bevel * 0.72);
+	enamel *= 1.0 - 0.38 * shade;
+	enamel += (glass_tint.rgb * 0.26 + vec3(0.24)) * thread;
 	if (scales == 2) {
 		// Reserve the snout for the eyes and set a gold kite behind them.
+		vec2 p = n.xz;
 		enamel = mix(glass * 0.58, enamel, smoothstep(-0.46, -0.08, p.y));
 		float kite = abs(p.x) + abs(p.y - 0.18) * 0.68;
 		float width = clamp(fwidth(kite) * 0.5, 0.02, 0.12);
@@ -61,7 +74,7 @@ void fragment() {
 	vec3 glass = glass_tint.rgb * (0.25 + bevel * 0.53 + 0.32 * return_light)
 		+ glow_tint.rgb * glow_strength * (0.17 + rim * 0.25);
 	if (scales != 0) {
-		glass = scaled_glass(glass, normalize(local_normal));
+		glass = scaled_glass(glass, normalize(local_normal), normalize(skin_normal));
 	}
 	glass = mix(glass, mix(glass_tint.rgb, ice, 0.37), rim * 0.84);
 	glass += vec3(1.0, 0.91, 0.77) * key * 0.79 + ice * fill * 0.38;

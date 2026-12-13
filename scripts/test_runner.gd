@@ -83,6 +83,17 @@ func run() -> void:
 		push_error("Player boosted speed limit did not respect the absolute cap")
 		failed = true
 
+	# A quarter circumference brings the crown to the front of the ball.
+	var travel := Vector3.RIGHT * (0.35 * PI * 0.5)
+	var turn := RollingGlass.roll_step(travel, 0.35)
+	if not (turn * Vector3.UP).is_equal_approx(Vector3.RIGHT) or not (
+			RollingGlass.roll_step(-travel, 0.35) * turn).is_equal_approx(Basis.IDENTITY):
+		push_error("Rolling a bead forward and back did not retrace the surface")
+		failed = true
+	if not RollingGlass.roll_step(Vector3.DOWN, 0.4).is_equal_approx(Basis.IDENTITY):
+		push_error("Vertical bounce rotated the glass surface")
+		failed = true
+
 	var rotated_ground_basis = Basis(Vector3.FORWARD, PI * 0.5)
 	var local_ground_normal = rotated_ground_basis.inverse() * Vector3.UP
 	if not PhysicsObject.is_ground_contact(local_ground_normal, rotated_ground_basis):

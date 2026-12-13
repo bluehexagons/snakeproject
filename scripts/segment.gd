@@ -90,6 +90,8 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 
 func release_from_chain() -> void:
 	is_detached = true
+	# Once released the rigid body itself can spin.
+	mesh_instance.set_process(false)
 	target = null
 	# A piece still sharing space with the chain cannot safely enter the solver.
 	if freeze:

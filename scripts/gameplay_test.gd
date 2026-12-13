@@ -107,10 +107,18 @@ func run() -> void:
 	repeated_pause.echo = true
 	main._unhandled_input(repeated_pause)
 	check(main.session_mode == main.SessionMode.QUICK_PAUSED, "Key repeat changed the pause state")
+	var head_skin := player.mesh_instance as RollingGlass
+	var body_skin := player.segments[0].mesh_instance as RollingGlass
+	var head_roll := head_skin.orientation
+	var body_roll := body_skin.orientation
+	check(not head_roll.is_equal_approx(Basis.IDENTITY) and not body_roll.is_equal_approx(Basis.IDENTITY),
+		"The head or body did not roll during the steering laps")
 	var paused_position = player.global_position
 	var paused_growth = player.segments[0].growth_timer
 	for frame in 30:
 		await get_tree().physics_frame
+	check(head_skin.orientation.is_equal_approx(head_roll) and body_skin.orientation.is_equal_approx(body_roll),
+		"Pause did not freeze the rolling glass")
 	check(player.global_position.is_equal_approx(paused_position), "Pause did not freeze physics")
 	check(is_equal_approx(player.segments[0].growth_timer, paused_growth), "Pause did not freeze growth")
 	var open_menu = InputEventAction.new()

@@ -54,7 +54,10 @@ highlights without a screen texture, so moving bodies share the same shader
 under Compatibility rendering. Physics objects keep their tint and impact
 flash in per-object materials while sharing their meshes. The head and body
 use the shader's `scales` setting to cut diamonds into the tint beneath the
-reflections. Mesh-local normals keep the head markings aligned with the eyes.
+reflections. [RollingGlass](../../scripts/rolling_glass.gd) rotates the pattern
+from each bead’s interpolated horizontal travel and visible radius. The
+colliders stay locked while steering. Mesh-local normals keep the head
+markings aligned with the eyes, independent of the rolling scales.
 The pattern fades where individual cuts would be too small to resolve.
 
 The arena pairs
