@@ -12,9 +12,9 @@ vec3 cut_glass(vec2 p) {
 	float bevel = smoothstep(0.444, 0.455, cut);
 	float seam = smoothstep(0.5 - aa * 1.25, 0.5, cut);
 	float inset = 1.0 - smoothstep(0.001, aa * 1.3, abs(cut - 0.414));
-	float ripple = sin((cut * 42.0 + id) * 6.283) * (1.0 - smoothstep(0.005, 0.013, aa));
-	float sheen = 0.12 + 0.47 * id + (0.3 + 0.45 * bevel) * slope + 0.05 * ripple;
-	sheen += inset * 0.32 + bevel * 0.09 - seam * 0.28;
+	float ripple = sin((cut * 30.0 + id) * 6.283) * (1.0 - smoothstep(0.006, 0.018, aa));
+	float sheen = 0.12 + 0.47 * id + (0.3 + 0.45 * bevel) * slope + 0.07 * ripple;
+	sheen += inset * 0.40 + bevel * 0.10 - seam * 0.28;
 	float lamp = exp(-3.2 * dot(p - vec2(0.4, -0.17), p - vec2(0.4, -0.17)));
 	float band = exp(-4.0 * abs(p.x + 0.63 * p.y + 0.37));
 	vec3 tint = mix(vec3(0.012,0.035,0.054), vec3(0.026,0.20,0.20), lamp * 0.8 + band * 0.38);

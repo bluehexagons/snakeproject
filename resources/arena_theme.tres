@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" path="res://artwork/primary.svg" id="primary"]
 [ext_resource type="Texture2D" path="res://artwork/secondary.svg" id="secondary"]
 [ext_resource type="Texture2D" path="res://artwork/focus.svg" id="focus"]
+[ext_resource type="Texture2D" path="res://artwork/badge.svg" id="badge"]
 [ext_resource type="Texture2D" path="res://artwork/panel.svg" id="panel"]
 
 [sub_resource type="StyleBoxTexture" id="Panel"]
@@ -102,7 +103,7 @@ content_margin_bottom = 0.0
 expand_margin_bottom = 4.0
 
 [sub_resource type="StyleBoxTexture" id="GlassBadge"]
-texture = ExtResource("secondary")
+texture = ExtResource("badge")
 texture_margin_left = 20.0
 content_margin_left = 7.0
 texture_margin_right = 20.0

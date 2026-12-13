@@ -4,14 +4,14 @@
    height="56"
    viewBox="0 0 96 56"
    version="1.1"
-   id="svg4"
+   id="svg6"
    sodipodi:docname="focus.svg"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns="http://www.w3.org/2000/svg"
    xmlns:svg="http://www.w3.org/2000/svg">
   <sodipodi:namedview
-     id="namedview4"
+     id="namedview6"
      pagecolor="#ffffff"
      bordercolor="#000000"
      borderopacity="0.25"
@@ -20,37 +20,50 @@
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#d1d1d1" />
   <defs
-     id="defs1" />
+     id="defs5">
+    <linearGradient
+       id="gold"
+       x1="0"
+       x2="0"
+       y1="0"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#fffadd"
+         id="stop1" />
+      <stop
+         offset=".33"
+         stop-color="#fbd37d"
+         id="stop2" />
+      <stop
+         offset=".5"
+         stop-color="#ffface"
+         id="stop3" />
+      <stop
+         offset=".8"
+         stop-color="#eeb358"
+         id="stop4" />
+      <stop
+         offset="1"
+         stop-color="#fff9d3"
+         id="stop5" />
+    </linearGradient>
+  </defs>
   <g
      inkscape:groupmode="layer"
      inkscape:label="Focus"
-     id="g4">
-    <g
-       transform="translate(96 0) scale(-1 1)"
-       id="g3">
-      <g
-         id="g5">
-        <path
-           d="M14 1H82l13 13v28l-13 13H14l-13 -13V14Z"
-           fill="none"
-           stroke="#fff1bd"
-           stroke-width="2"
-           id="path1"
-           transform="matrix(-1,0,0,1,96,0)" />
-        <path
-           d="M1 19L7 28L1 37Z"
-           fill="#fff5dc"
-           stroke="none"
-           stroke-width="1"
-           id="path2"
-           transform="matrix(-1,0,0,1,96,0)" />
-        <path
-           d="M1 19L7 28L1 37Z"
-           fill="#fff5dc"
-           stroke="none"
-           stroke-width="1"
-           id="path3" />
-      </g>
-    </g>
+     id="g6">
+    <path
+       style="fill:url(#gold)"
+       d="M 13.585938,0 0,13.585938 V 42.414062 L 13.585938,56 H 82.414062 L 96,42.414062 V 13.585938 L 82.414062,0 Z m 0.828125,2 H 81.585937 L 94,14.414063 V 41.585937 L 81.585937,54 H 14.414063 L 2,41.585937 V 14.414063 Z"
+       id="focus" />
+    <path
+       d="M0 28L4 21L8 28L4 35ZM88 28L92 21L96 28L92 35Z"
+       fill="url(#gold)"
+       id="path5" />
+    <path
+       d="M2 28L4 24L6 28L4 32ZM90 28L92 24L94 28L92 32Z"
+       fill="#ae7231"
+       id="path6" />
   </g>
 </svg>

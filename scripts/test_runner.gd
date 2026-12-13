@@ -172,6 +172,10 @@ func _check_menu_snake(snake: Node3D) -> bool:
 	if snake.chain.size() < 3 or snake.chain[1].get_active_material(0) == snake.chain[2].get_active_material(0):
 		push_error("Menu beads need independent rolling materials")
 		return false
+	var gem: MeshInstance3D = snake.gem
+	if not gem.mesh or gem.mesh.get_faces().is_empty() or not gem.get_active_material(0):
+		push_error("The procedural pickup is missing its faces or material")
+		return false
 	if not snake.find_children("*", "CollisionObject3D", true, false).is_empty():
 		push_error("The menu loaded gameplay colliders with the artwork")
 		return false

@@ -30,7 +30,10 @@
 			display: grid;
 			place-items: center;
 			padding: 12px;
-			background: radial-gradient(ellipse at 20% 18%, #104345, transparent 56%),
+			background:
+				repeating-linear-gradient(52deg, #06191e55 0 2px, #63978514 3px, transparent 5px 96px),
+				repeating-linear-gradient(-52deg, #06191e55 0 2px, #63978514 3px, transparent 5px 96px),
+				radial-gradient(ellipse at 20% 18%, #104345, transparent 56%),
 				radial-gradient(ellipse at 80% 82%, #123937, transparent 54%), #030e10;
 			transition: opacity 260ms ease-in-out;
 		}
@@ -50,7 +53,9 @@
 			outline-offset: -6px;
 			border-radius: 4px;
 			box-shadow: inset 0 1px 16px #63edce23, 0 16px 44px #0006;
-			background: linear-gradient(153deg, #6be8c822, transparent 46%), #061c20e6;
+			background:
+				linear-gradient(157deg, transparent 22%, #a1ffe812 24%, transparent 28%, #a1ffe80a 30%, transparent 31%),
+				linear-gradient(#143639, #071f25 40%, #04181c 72%, #103137);
 		}
 
 		h1 {
@@ -75,6 +80,7 @@
 			display: block;
 			width: min(100%, 168px);
 			height: 8px;
+			box-shadow: 0 1px 0 #7bd9c466, 0 0 0 2px #031114;
 			margin: 20px auto 4px;
 			border: 0;
 			border-radius: 999px;
@@ -89,12 +95,12 @@
 
 		progress::-webkit-progress-value {
 			border-radius: inherit;
-			background: linear-gradient(90deg, #d49738, #fff2bc, #edb85c);
+			background: linear-gradient(#fff2bc, #fab548 45%, #d49738 52%, #ffde81);
 		}
 
 		progress::-moz-progress-bar {
 			border-radius: inherit;
-			background: linear-gradient(90deg, #d49738, #fff2bc, #edb85c);
+			background: linear-gradient(#fff2bc, #fab548 45%, #d49738 52%, #ffde81);
 		}
 
 		progress:indeterminate {

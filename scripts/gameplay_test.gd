@@ -396,7 +396,7 @@ func _check_rock_drop(container: Node3D) -> void:
 		if child is MeshInstance3D:
 			var material := child.get_active_material(0) as ShaderMaterial
 			check(material != null and material.shader == rock.current_material.shader,
-				"A rock fragment lost its glass material")
+				"A rock fragment lost its stone material")
 	rock.free()
 
 func _check_body_contacts() -> void:

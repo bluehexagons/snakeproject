@@ -9,6 +9,12 @@
 [ext_resource type="Texture2D" path="res://artwork/help.svg" id="help"]
 [ext_resource type="Texture2D" path="res://artwork/trophy.svg" id="trophy"]
 
+[ext_resource type="Material" path="res://resources/menu_glass.tres" id="glass"]
+[ext_resource type="Shader" path="res://shaders/wordmark.gdshader" id="wordmark"]
+
+[sub_resource type="ShaderMaterial" id="Polish"]
+shader = ExtResource("wordmark")
+
 [node name="MainMenu" type="Control"]
 anchors_preset = 15
 anchor_right = 1.0
@@ -25,6 +31,7 @@ theme_override_constants/separation = 16
 [node name="Title" type="TextureRect" parent="Menu"]
 texture_filter = 4
 texture = ExtResource("title")
+material = SubResource("Polish")
 expand_mode = 1
 stretch_mode = 5
 accessibility_name = "Snake 3D"
@@ -98,6 +105,10 @@ anchor_bottom = 1.0
 color = Color(0.005, 0.025, 0.031, 0.82)
 
 [node name="Dialog" type="PanelContainer" parent="Overlay"]
+
+[node name="GlassReflection" type="ColorRect" parent="Overlay/Dialog"]
+mouse_filter = 2
+material = ExtResource("glass")
 
 [node name="Padding" type="MarginContainer" parent="Overlay/Dialog"]
 theme_override_constants/margin_left = 22

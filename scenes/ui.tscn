@@ -51,7 +51,7 @@ offset_left = 12.0
 offset_top = 12.0
 offset_right = 242.0
 offset_bottom = 64.0
-theme_override_colors/font_color = Color(0.7, 0.85, 0.95, 1)
+theme_override_colors/font_color = Color(0.74, 0.92, 0.91, 1)
 theme_type_variation = &"GlassBadge"
 theme_override_font_sizes/font_size = 16
 text = "Length 1  ·  Speed 1.0×"
@@ -144,7 +144,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.019, 0.032, 0.071, 0.48)
+color = Color(0.01, 0.035, 0.042, 0.56)
 
 [node name="PauseMenu" type="Panel" parent="."]
 visible = false
@@ -294,7 +294,7 @@ horizontal_alignment = 1
 [node name="SummaryLabel" type="Label" parent="GameOverMenu/VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 0
-theme_override_colors/font_color = Color(0.7, 0.85, 0.95, 1)
+theme_override_colors/font_color = Color(0.74, 0.92, 0.91, 1)
 text = "Best  ·  0"
 horizontal_alignment = 1
 

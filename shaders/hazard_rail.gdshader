@@ -24,10 +24,14 @@ void fragment() {
 	float facets = abs(panel - 0.5) + 0.84 * abs(cross_rail - 11.08);
 	float crown = (1.0 - smoothstep(0.25, 0.32, facets)) * (1.0 - corner);
 	float highlight = (1.0 - smoothstep(0.01,0.075,abs(facets - 0.19))) * crown;
-	float shine = (0.5 + 0.5 * sin(along * 1.8)) * highlight;
+	float shine = (0.52 + 0.36 * sin(along * 1.8)) * highlight;
+	float cut = (panel - 0.50) + (cross_rail - 11.08) * 0.62;
+	float facet = smoothstep(-0.04, 0.04, cut) * crown;
+	float glint = exp(-abs(cut - 0.17) * 24.0) * crown;
 	vec3 casing = rail_color.rgb + lamp_color.rgb * lens * 0.10;
-	ALBEDO = mix(casing, vec3(0.48, 0.035, 0.03), crown);
+	ALBEDO = mix(casing, vec3(0.22 + 0.39 * facet, 0.024, 0.048), crown);
 	EMISSION = lamp_color.rgb * (0.85 * signal + 0.34 * strip * upper_face + 0.26 * crown)
-		+ vec3(0.67,0.31,0.18) * shine;
-	ROUGHNESS = 0.24;
+		+ vec3(0.53,0.26,0.18) * shine + vec3(0.51,0.34,0.28) * glint;
+	ROUGHNESS = mix(0.54, 0.22, crown);
+	SPECULAR = 0.23 + crown * 0.30;
 }

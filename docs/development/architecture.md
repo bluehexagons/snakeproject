@@ -48,17 +48,23 @@ and fades into the main menu once the canvas is ready.
 
 ## Rendering and interface
 
-The [glass surface shader](../../shaders/glass_surface.gdshader) uses alpha blending and
-view-dependent reflections for the snake, rocks, and food. It uses procedural
-highlights without a screen texture, so moving bodies share the same shader
-under Compatibility rendering. Physics objects keep their tint and impact
-flash in per-object materials while sharing their meshes. The head and body
-use the shader's `scales` setting to cut diamonds into the tint beneath the
-reflections. [RollingGlass](../../scripts/rolling_glass.gd) rotates the pattern
+The [glass surface shader](../../shaders/glass_surface.gdshader) layers
+view-dependent studio highlights over the snake and arena trim without
+sampling the screen. The head and body use its `scales` setting to cut
+diamonds into the tint beneath the reflections.
+[RollingGlass](../../scripts/rolling_glass.gd) rotates the pattern
 from each bead’s interpolated horizontal travel and visible radius. The
 colliders stay locked while steering. Mesh-local normals keep the head
 markings aligned with the eyes, independent of the rolling scales.
 The pattern fades where individual cuts would be too small to resolve.
+
+The [gold pickup](../../scripts/pickup_gem.gd) builds a single shared mesh
+with flat normals and barycentric vertex colors. The [topaz shader](../../shaders/topaz.gdshader)
+uses these to pick out the facet edges. [Stone](../../shaders/rough_stone.gdshader)
+has a rougher lit surface with smoother mineral flecks. Rock and snake
+instances share their geometry and keep separate tint and impact parameters.
+[Filtered noise](../../shaders/mineral.gdshaderinc) supplies texture in local
+coordinates on moving objects and world coordinates on the table.
 
 The arena pairs
 [etched glass tiles](../../shaders/arena_floor.gdshader) with a

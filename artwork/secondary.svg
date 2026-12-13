@@ -79,6 +79,33 @@
          stop-color="#29535c"
          id="stop11" />
     </linearGradient>
+    <linearGradient
+       id="reflection"
+       x1="0"
+       y1="0"
+       x2="0"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#ffffff"
+         stop-opacity=".88"
+         id="stop12" />
+      <stop
+         offset=".12"
+         stop-color="#cdfffa"
+         stop-opacity=".12"
+         id="stop13" />
+      <stop
+         offset=".84"
+         stop-color="#effffb"
+         stop-opacity=".045"
+         id="stop14" />
+      <stop
+         offset="1"
+         stop-color="#bddeda"
+         stop-opacity=".125"
+         id="stop15" />
+    </linearGradient>
   </defs>
   <g
      inkscape:groupmode="layer"
@@ -151,5 +178,33 @@
          d="M 11,20.550781 A 0.44999999,0.44999999 0 0 0 10.550781,21 V 39 A 0.44999999,0.44999999 0 0 0 11,39.449219 0.44999999,0.44999999 0 0 0 11.449219,39 V 21 A 0.44999999,0.44999999 0 0 0 11,20.550781 Z"
          id="path20" />
     </g>
+  </g>
+  <g
+     inkscape:groupmode="layer"
+     inkscape:label="Reflections"
+     id="g24">
+    <path
+       d="M15 6H177L185 14V22Q65 33 7 25V14Z"
+       fill="url(#reflection)"
+       id="path21" />
+    <path
+       d="M48 7H67L43 52H24ZM72 7H76L52 52H48ZM156 7H166L142 52H132Z"
+       fill="#cafff6"
+       opacity=".06"
+       id="path22" />
+    <path
+       d="M20 53H172L178 49L173 54H19L12 48Z"
+       fill="#c4ffec"
+       opacity=".45"
+       id="path23" />
+    <path
+       d="M17 6H53L18 8L10 12ZM175 6H130L174 8L183 13Z"
+       fill="#f6fffa"
+       opacity=".69"
+       id="path24" />
+    <path
+       style="fill:#9cebdc;stroke-linecap:round;opacity:0.29"
+       d="M 26,10.625 A 0.375,0.375 0 0 0 25.625,11 0.375,0.375 0 0 0 26,11.375 H 60 A 0.375,0.375 0 0 0 60.375,11 0.375,0.375 0 0 0 60,10.625 Z m 0,2 A 0.375,0.375 0 0 0 25.625,13 0.375,0.375 0 0 0 26,13.375 H 44 A 0.375,0.375 0 0 0 44.375,13 0.375,0.375 0 0 0 44,12.625 Z m 122,33 A 0.375,0.375 0 0 0 147.625,46 0.375,0.375 0 0 0 148,46.375 h 18 A 0.375,0.375 0 0 0 166.375,46 0.375,0.375 0 0 0 166,45.625 Z m -16,2 A 0.375,0.375 0 0 0 131.625,48 0.375,0.375 0 0 0 132,48.375 h 34 A 0.375,0.375 0 0 0 166.375,48 0.375,0.375 0 0 0 166,47.625 Z"
+       id="engraving" />
   </g>
 </svg>

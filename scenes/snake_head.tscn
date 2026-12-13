@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/rolling_glass.gd" id="rolling"]
 [ext_resource type="Shader" path="res://shaders/glass_surface.gdshader" id="glass_shader"]
 
+[ext_resource type="Shader" path="res://shaders/amber_eye.gdshader" id="eye"]
 [ext_resource type="SphereMesh" path="res://resources/glass_shadow_mesh.tres" id="shadow_mesh"]
 
 [sub_resource type="ShaderMaterial" id="GlassMaterial"]
@@ -18,27 +19,26 @@ material = SubResource("GlassMaterial")
 radius = 0.4
 height = 0.8
 
-[sub_resource type="StandardMaterial3D" id="EyeMaterial"]
-shading_mode = 0
-albedo_color = Color(1.0, 0.86, 0.47, 1)
+[sub_resource type="ShaderMaterial" id="EyeMaterial"]
+shader = ExtResource("eye")
 
 [sub_resource type="SphereMesh" id="EyeMesh"]
 material = SubResource("EyeMaterial")
 radius = 0.066
 height = 0.132
-radial_segments = 12
-rings = 6
+radial_segments = 20
+rings = 9
 
-[sub_resource type="StandardMaterial3D" id="PupilMaterial"]
-shading_mode = 0
-albedo_color = Color(0.019, 0.055, 0.1, 1)
+[sub_resource type="ShaderMaterial" id="PupilMaterial"]
+shader = ExtResource("eye")
+shader_parameter/pupil = true
 
 [sub_resource type="SphereMesh" id="PupilMesh"]
 material = SubResource("PupilMaterial")
 radius = 0.035
 height = 0.07
-radial_segments = 12
-rings = 6
+radial_segments = 20
+rings = 9
 
 [node name="SnakeHead" type="MeshInstance3D"]
 cast_shadow = 0

@@ -15,8 +15,8 @@ void vertex() {
 void fragment() {
 	vec2 p = surface_position;
 	float seam;
-	float lip;
-	vec3 glass = glass_tiles(p, seam, lip);
+	float finish;
+	vec3 glass = glass_tiles(p, seam, finish);
 
 	vec2 edge = abs(p);
 	float long_axis = max(edge.x, edge.y);
@@ -27,6 +27,6 @@ void fragment() {
 	float inlay = corner * 0.76 + side_marks * 0.58;
 	ALBEDO = mix(mix(glass, seam_color.rgb, seam), inlay_color.rgb, inlay);
 	ALPHA = mix(glass_opacity, 0.98, max(seam, inlay));
-	ROUGHNESS = mix(0.31 - lip * 0.08, 0.66, seam);
+	ROUGHNESS = mix(finish, 0.35, inlay);
 	SPECULAR = 0.47;
 }
