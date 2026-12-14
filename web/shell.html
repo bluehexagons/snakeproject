@@ -189,6 +189,28 @@
 		const retry = document.getElementById('retry');
 		retry.addEventListener('click', () => location.reload());
 
+		// A reload can interrupt the engine's asynchronous IndexedDB write.
+		// Keep one checkpoint per tab, scoped to this embed and save format.
+		const checkpointKey = 'snake3d:v1:' + location.pathname;
+		window.snake3dTab = {
+			read() {
+				try {
+					return sessionStorage.getItem(checkpointKey);
+				} catch {
+					return null;
+				}
+			},
+			write(text) {
+				try {
+					// An oversized save must never leave the older snapshot active.
+					sessionStorage.removeItem(checkpointKey);
+					sessionStorage.setItem(checkpointKey, text);
+				} catch {
+					// Embedded browsers may deny storage or impose a small quota.
+				}
+			},
+		};
+
 		async function startGame() {
 			try {
 				if (typeof Engine === 'undefined') {

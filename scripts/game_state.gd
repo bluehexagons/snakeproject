@@ -2,6 +2,7 @@ extends Node
 
 var save_file_path = "user://save_game.dat"
 var best_score_file_path = "user://best_score.dat"
+var _tab: JavaScriptObject
 const SAVE_VERSION = 1
 const MAX_SAVED_SCORE = 2147483647
 const MAX_SAVED_SEGMENTS = 1000
@@ -19,6 +20,42 @@ func _init() -> void:
 			push_error("Test data directory must be an existing absolute path")
 			Engine.get_main_loop().quit(1)
 			return
+
+func _ready() -> void:
+	if OS.has_feature("web"):
+		_tab = JavaScriptBridge.get_interface("snake3dTab")
+		if _tab:
+			_recover_checkpoint(_tab.read())
+
+func _checkpoint(run: Variant) -> void:
+	if _tab:
+		_tab.write(JSON.stringify({
+			"run": run, "best": get_best_score(), "saved_at": Time.get_unix_time_from_system(),
+		}))
+
+func _recover_checkpoint(text: Variant) -> void:
+	if not text is String:
+		return
+	var json := JSON.new()
+	if json.parse(text) != OK or not json.data is Dictionary:
+		return
+	var data: Dictionary = json.data
+	if not data.has("run") or not is_valid_saved_score(data.get("best")):
+		return
+	if not _is_finite_number(data.get("saved_at")):
+		return
+	if data.run != null and (not data.run is Dictionary or not is_valid_save_data(data.run)):
+		return
+	save_best_score(int(data.best))
+	# Another tab may have saved a newer run. Avoid rotating the backup
+	# if the browser already committed this checkpoint before the reload.
+	if FileAccess.get_modified_time(save_file_path) > data.saved_at:
+		return
+	if data.run == null:
+		if has_saved_game():
+			delete_save_game()
+	elif data.run != _read_game_save(save_file_path):
+		save_game_state(data.run)
 
 func is_supported_save_version(version: Variant) -> bool:
 	var version_type := typeof(version)
@@ -86,7 +123,10 @@ func save_game_state(data: Dictionary) -> bool:
 	if not is_valid_save_data(save_data):
 		return false
 	var keep_backup = FileAccess.file_exists(save_file_path + ".bak") and _read_game_save(save_file_path).is_empty()
-	return _write_text_safely(save_file_path, JSON.stringify(save_data), keep_backup)
+	if not _write_text_safely(save_file_path, JSON.stringify(save_data), keep_backup):
+		return false
+	_checkpoint(save_data)
+	return true
 
 func load_game_state() -> Dictionary:
 	var data = _read_game_save(save_file_path)
@@ -235,6 +275,8 @@ func delete_save_game() -> bool:
 		if result != OK:
 			push_error("Failed to delete save file: ", result)
 			return false
+	# Record deletion too, so a quick reload cannot resurrect a lost game.
+	_checkpoint(null)
 	return true
 
 func get_best_score() -> int:

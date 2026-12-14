@@ -63,6 +63,8 @@ func run() -> void:
 
 	if not _check_save_validation():
 		failed = true
+	if not _check_reload_recovery():
+		failed = true
 	if not _check_interrupted_save():
 		failed = true
 	if not _check_corrupt_primary():
@@ -521,6 +523,31 @@ func _check_save_validation() -> bool:
 		push_error("Continue rejected a valid legacy save")
 		return false
 	return GameState.delete_save_game()
+
+func _check_reload_recovery() -> bool:
+	var storage = load("res://scripts/game_state.gd").new()
+	var directory: String = GameState.save_file_path.get_base_dir()
+	storage.save_file_path = directory.path_join("reload.dat")
+	storage.best_score_file_path = directory.path_join("reload-best.dat")
+	var run := {"score": 20, "player_state": {"position": {"x": 0, "y": 0.5, "z": 0}}}
+	var pending := {"run": run, "best": 20, "saved_at": Time.get_unix_time_from_system()}
+	storage._recover_checkpoint(JSON.stringify(pending))
+	var passed: bool = storage.load_game_state().get("score") == 20 and storage.get_best_score() == 20
+	storage._recover_checkpoint(null)
+	storage._recover_checkpoint("broken")
+	storage._recover_checkpoint(JSON.stringify({"run": {}, "best": 200, "saved_at": pending.saved_at}))
+	passed = passed and storage.get_best_score() == 20 and storage.has_saved_game()
+	pending.run = null
+	pending.saved_at = 1
+	storage._recover_checkpoint(JSON.stringify(pending))
+	passed = passed and storage.has_saved_game()
+	pending.saved_at = Time.get_unix_time_from_system()
+	storage._recover_checkpoint(JSON.stringify(pending))
+	passed = passed and not storage.has_saved_game() and storage.get_best_score() == 20
+	storage.free()
+	if not passed:
+		push_error("Reload recovery lost a checkpoint, trusted invalid data or restored a finished run")
+	return passed
 
 func _check_interrupted_save() -> bool:
 	var storage = FailingSave.new()

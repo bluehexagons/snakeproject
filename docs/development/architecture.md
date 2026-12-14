@@ -163,6 +163,12 @@ reconstructing a missing trail from saved segment positions and placing fallen
 body pieces and trail points back at body height. The manager restores saved
 rocks before refilling food so placement accounts for hazards already present.
 
+On Web the [shell](../../web/shell.html) also keeps the latest checkpoint
+in tab-scoped session storage. A reload can interrupt a pending IndexedDB
+write. Startup validates the checkpoint, keeps a newer file if present,
+and replays any pending save or deletion. Restricted embeds can deny session
+storage, in which case the same Godot file handling continues on its own.
+
 When changing persistence, check an older save with missing optional fields
 and a current save with in-progress state such as a queued lunge or a falling
 rock. See [Testing](testing.md) for the isolated save fixtures.
