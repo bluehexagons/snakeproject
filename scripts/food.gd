@@ -18,6 +18,8 @@ var consuming_target: Node3D = null
 var consume_timer: float = 0.0
 var covering_rock_id: int = 0
 
+@onready var light: OmniLight3D = $OmniLight3D
+@onready var base_energy := light.light_energy
 @onready var mesh: MeshInstance3D = $MeshInstance3D
 
 func _ready() -> void:
@@ -37,6 +39,7 @@ func _process(delta: float) -> void:
 			
 		if is_instance_valid(consuming_target):
 			var t = ease(progress, 0.7)
+			light.light_energy = base_energy * (1.0 - t)
 			global_position = global_position.lerp(consuming_target.global_position, t)
 			mesh.scale = Vector3.ONE * lerp(1.0, CONSUME_SCALE_END, t)
 			mesh.rotate_y(ROTATION_SPEED * (1.0 + progress * 2.0) * delta)
@@ -46,6 +49,7 @@ func _process(delta: float) -> void:
 		
 	time += delta
 	position.y = start_y + LEVITATION + sin(time * HOVER_SPEED) * HOVER_HEIGHT
+	light.light_energy = base_energy * (1.0 + 0.16 * sin(time * HOVER_SPEED))
 	rotate_y(ROTATION_SPEED * delta)
 	var scale_factor = lerp(MIN_SCALE, MAX_SCALE, (sin(time * SCALE_SPEED) + 1.0) * 0.5)
 	mesh.scale = Vector3.ONE * scale_factor

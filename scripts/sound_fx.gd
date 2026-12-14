@@ -1,11 +1,12 @@
 extends Node
 
-enum Cue { PICKUP, BODY_TAP, ROCK_TAP, SHATTER, WARNING, LOSS, UI, BREEZE, WIND }
+enum Cue { PICKUP, SWIFT_PICKUP, BODY_TAP, ROCK_TAP, SHATTER, WARNING, LOSS, UI, BREEZE, WIND }
 
 const IMPACT_VOICES = 3
 const CUE_VOICES = 5
 const VOICE_GAIN = 0.145
 const IMPACT_GAIN = 0.05
+const WIND_GAIN := 0.023
 const MIN_IMPACT_IMPULSE = 0.72
 const CONTACT_COOLDOWN_FRAMES = 9
 const PICKUP_SCALE = [0, 2, 4, 7, 9, 12, 9, 7, 4, 2]
@@ -19,6 +20,11 @@ var _settings_path: String
 var _clips: Dictionary[Cue, AudioStreamWAV]
 var _impact_voices: Array[AudioStreamPlayer] = []
 var _cue_voices: Array[AudioStreamPlayer] = []
+var _wind := AudioStreamPlayer.new()
+var _wind_fade: Tween
+var _wind_gain := WIND_GAIN
+var _focused := true
+var _quitting := false
 var _alert := AudioStreamPlayer.new()
 var _last_shatter_frame := -1
 var _recent_impacts: Dictionary[String, int]
@@ -40,6 +46,9 @@ func _ready() -> void:
 	_impact_voices = _make_voices(IMPACT_VOICES)
 	_cue_voices = _make_voices(CUE_VOICES)
 	add_child(_alert)
+	_wind.stream = GlassWind.render()
+	add_child(_wind)
+	_start_wind()
 	set_process_input(not can_autoplay)
 
 func _input(event: InputEvent) -> void:
@@ -48,6 +57,35 @@ func _input(event: InputEvent) -> void:
 	if event.is_pressed():
 		can_autoplay = true
 		set_process_input(false)
+		_start_wind()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_focused = false
+		stop_all()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_focused = true
+		if is_node_ready():
+			_start_wind()
+
+func _start_wind() -> void:
+	if _quitting or muted or not can_autoplay or not _focused or _wind.playing:
+		return
+	_wind.volume_db = -80.0
+	_wind.play()
+	_fade_wind(1.6)
+
+func soften_wind(soft: bool) -> void:
+	_wind_gain = WIND_GAIN * (0.36 if soft else 1.0)
+	if _wind.playing:
+		_fade_wind(0.45 if soft else 0.95)
+
+func _fade_wind(seconds: float) -> void:
+	if _wind_fade:
+		_wind_fade.kill()
+	_wind_fade = create_tween().set_ignore_time_scale(true)
+	_wind_fade.set_trans(Tween.TRANS_SINE)
+	_wind_fade.tween_property(_wind, "volume_linear", _wind_gain, seconds)
 
 func _make_voices(count: int) -> Array[AudioStreamPlayer]:
 	var voices: Array[AudioStreamPlayer] = []
@@ -59,21 +97,39 @@ func _make_voices(count: int) -> Array[AudioStreamPlayer]:
 
 func stop_all() -> void:
 	_pending_impact_strength = 0.0
+	if _wind_fade:
+		_wind_fade.kill()
+	_wind.stop()
 	_alert.stop()
 	for voice in _impact_voices + _cue_voices:
 		voice.stop()
+
+func quit_game() -> void:
+	if _quitting:
+		return
+	_quitting = true
+	get_tree().paused = true
+	stop_all()
+	# The mixer releases stopped WAVs asynchronously. A slow render frame
+	# can consume a scene timer in one tick, so wait in real time.
+	var deadline := Time.get_ticks_msec() + 120
+	while Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+	get_tree().quit()
 
 func set_muted(value: bool) -> void:
 	muted = value
 	if muted:
 		stop_all()
+	else:
+		_start_wind()
 	var settings := ConfigFile.new()
 	settings.set_value("sound", "muted", muted)
 	if settings.save(_settings_path) != OK:
 		push_warning("Unable to save sound preference")
 
 func play(cue: Cue, gain: float = 1.0, semitones: int = 0) -> void:
-	if muted or gain <= 0.0:
+	if _quitting or muted or not _focused or gain <= 0.0:
 		return
 	var impact := cue == Cue.BODY_TAP or cue == Cue.ROCK_TAP
 	var voice: AudioStreamPlayer
@@ -113,16 +169,17 @@ func _available_voice(voices: Array[AudioStreamPlayer], impact: bool) -> AudioSt
 			oldest = voice
 	return oldest
 
-func pickup(total_eaten: int) -> void:
+func pickup(total_eaten: int, points: int) -> void:
 	var frame := Engine.get_physics_frames()
 	if frame == _last_pickup_frame:
 		return
 	_last_pickup_frame = frame
 	var semitones: int = PICKUP_SCALE[posmod(total_eaten - 1, PICKUP_SCALE.size())]
-	play(Cue.PICKUP, 0.88, semitones)
+	# Add a softer fifth when speed earns at least double the base score.
+	play(Cue.SWIFT_PICKUP if points >= 20 else Cue.PICKUP, 0.88, semitones)
 
 func queue_impact(body: Node, other: Node, impulse: float) -> void:
-	if muted:
+	if _quitting or muted or not _focused:
 		return
 	var barrier := other.is_in_group("barrier")
 	var dynamic := other.is_in_group("physics_object")
@@ -168,6 +225,10 @@ func _make_clips() -> Dictionary[Cue, AudioStreamWAV]:
 		Cue.PICKUP: GlassChime.new(1.95)
 			.strike(0, 0.0, 0.95, -0.21)
 			.strike(12, 0.108, 0.40, 0.50, 0.76, 0.78).render(1.06),
+		Cue.SWIFT_PICKUP: GlassChime.new(2.16)
+			.strike(0, 0.0, 0.91, -0.21)
+			.strike(7, 0.068, 0.32, 0.56, 0.68, 0.64)
+			.strike(12, 0.15, 0.42, 0.28, 0.96, 0.79).render(1.10),
 		Cue.BODY_TAP: GlassChime.new(0.62)
 			.strike(7, 0.0, 0.86, -0.16, 0.24, 1.32).render(0.54),
 		Cue.ROCK_TAP: GlassChime.new(0.73)

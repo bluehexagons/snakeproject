@@ -62,10 +62,11 @@ func _change_scene(path: String, status: String, clear_save: bool) -> void:
 
 	await _fade_screen(1.0, COVER_DURATION)
 	var covered_at := Time.get_ticks_msec()
-	# Present the opaque screen before a synchronous Web load or scene setup.
+	# Draw the cover before loading. Loading nested PackedScenes on a
+	# worker in Godot 4.7.2 leaves RefCounted instances behind on exit.
 	await tree.process_frame
 	await tree.process_frame
-	var destination := await _load_scene(path)
+	var destination := ResourceLoader.load(path, "PackedScene") as PackedScene
 	var remaining_msec := MIN_COVERED_MSEC - (Time.get_ticks_msec() - covered_at)
 	if remaining_msec > 0:
 		await tree.create_timer(remaining_msec / 1000.0, true, false, true).timeout
@@ -102,19 +103,6 @@ func _fade_screen(alpha: float, duration: float) -> Signal:
 	tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_property(screen, "modulate:a", alpha, duration)
 	return tween.finished
-
-func _load_scene(path: String) -> PackedScene:
-	if path == MENU_PATH or OS.has_feature("web"):
-		return ResourceLoader.load(path, "PackedScene") as PackedScene
-	if ResourceLoader.load_threaded_request(path, "PackedScene") != OK:
-		return null
-	var status := ResourceLoader.load_threaded_get_status(path)
-	while status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-		await get_tree().process_frame
-		status = ResourceLoader.load_threaded_get_status(path)
-	if status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
-		return null
-	return ResourceLoader.load_threaded_get(path) as PackedScene
 
 func _show_error(message: String) -> void:
 	status_label.text = message

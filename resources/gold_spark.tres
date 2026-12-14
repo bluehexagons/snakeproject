@@ -1,0 +1,11 @@
+[gd_resource type="QuadMesh" format=3]
+
+[ext_resource type="Shader" path="res://shaders/glint.gdshader" id="glint"]
+
+[sub_resource type="ShaderMaterial" id="Gold"]
+render_priority = 2
+shader = ExtResource("glint")
+
+[resource]
+material = SubResource("Gold")
+size = Vector2(0.42, 0.42)

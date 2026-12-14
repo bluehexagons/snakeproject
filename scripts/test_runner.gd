@@ -67,6 +67,8 @@ func run() -> void:
 		failed = true
 	if not _check_corrupt_primary():
 		failed = true
+	if not _check_wind():
+		failed = true
 	if not _check_chimes():
 		failed = true
 	if not _check_impact_audio():
@@ -310,6 +312,38 @@ func _check_arena_loading() -> bool:
 	return true
 
 
+func _check_wind() -> bool:
+	var wind := SoundFx._wind
+	var clip := wind.stream as AudioStreamWAV
+	if not wind.playing or not clip or not clip.stereo or clip.format != AudioStreamWAV.FORMAT_16_BITS:
+		push_error("The stereo wind loop did not start")
+		return false
+	var pcm := clip.data
+	if clip.loop_mode != AudioStreamWAV.LOOP_FORWARD or clip.loop_begin != 0 or clip.loop_end * 4 != pcm.size():
+		push_error("Wind loop boundaries must cover the full stereo sample")
+		return false
+	for channel in [0, 2]:
+		var peak := 0
+		var max_step := 0
+		var previous := pcm.decode_s16(channel)
+		for offset in range(channel + 4, pcm.size(), 4):
+			var sample := pcm.decode_s16(offset)
+			peak = maxi(peak, absi(sample))
+			max_step = maxi(max_step, absi(sample - previous))
+			previous = sample
+		if peak < 1024 or peak >= 32767 or absi(previous - pcm.decode_s16(channel)) > max_step:
+			push_error("Wind channel is silent, clipped or discontinuous at the join")
+			return false
+
+	SoundFx.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	SoundFx.play(SoundFx.Cue.WARNING)
+	var silent := not wind.playing and not SoundFx._alert.playing
+	SoundFx.notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	if not silent or not wind.playing or SoundFx.muted:
+		push_error("Focus change did not suspend and restore ambience")
+		return false
+	return true
+
 func _check_chimes() -> bool:
 	for cue in SoundFx.Cue.values():
 		var clip: AudioStreamWAV = SoundFx._clips[cue]
@@ -341,11 +375,13 @@ func _check_chimes() -> bool:
 	SoundFx.play(SoundFx.Cue.BODY_TAP)
 	SoundFx.set_muted(true)
 	SoundFx.play(SoundFx.Cue.WIND)
-	var quiet := not SoundFx._alert.playing
+	SoundFx.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	SoundFx.notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	var quiet := not SoundFx._alert.playing and not SoundFx._wind.playing
 	for voice in SoundFx._cue_voices + SoundFx._impact_voices:
 		quiet = quiet and not voice.playing
 	SoundFx.set_muted(false)
-	if not warning or not loss or not quiet:
+	if not warning or not loss or not quiet or not SoundFx._wind.playing:
 		push_error("Alert priority or immediate muting failed in a busy mix")
 		return false
 	return true

@@ -6,6 +6,7 @@
 
 [ext_resource type="SphereMesh" path="res://resources/glass_shadow_mesh.tres" id="shadow_mesh"]
 
+[ext_resource type="QuadMesh" path="res://resources/gold_spark.tres" id="spark"]
 [ext_resource type="Mesh" path="res://artwork/meshes/river_stone.obj" id="river_stone"]
 
 [sub_resource type="ShaderMaterial" id="StoneMaterial"]
@@ -33,17 +34,6 @@ initial_velocity_max = 5.0
 gravity = Vector3(0, -7, 0)
 scale_min = 0.4
 scale_max = 1.4
-
-[sub_resource type="StandardMaterial3D" id="BreakSparkMaterial"]
-shading_mode = 0
-albedo_color = Color(1, 0.72, 0.27, 1)
-emission_enabled = true
-emission = Color(1, 0.48, 0.12, 1)
-emission_energy_multiplier = 1.1
-
-[sub_resource type="BoxMesh" id="BreakSparkMesh"]
-material = SubResource("BreakSparkMaterial")
-size = Vector3(0.038, 0.076, 0.038)
 
 [node name="Rock" type="RigidBody3D" groups=["physics_object", "rock"]]
 collision_layer = 2
@@ -87,4 +77,4 @@ one_shot = true
 explosiveness = 1.0
 visibility_aabb = AABB(-3, -1, -3, 6, 4, 6)
 process_material = SubResource("BreakSparkMotion")
-draw_pass_1 = SubResource("BreakSparkMesh")
+draw_pass_1 = ExtResource("spark")

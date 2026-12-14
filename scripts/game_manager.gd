@@ -3,6 +3,7 @@ extends Node3D
 enum SessionMode { PLAYING, QUICK_PAUSED, MENU_PAUSED, GAME_OVER }
 
 const PLAYER_SCENE = preload("res://scenes/player.tscn")
+const PICKUP_BURST = preload("res://scenes/pickup_burst.tscn")
 const SCORE_POPUP = preload("res://scenes/score_popup.tscn")
 
 const INITIAL_ROCKS = 10
@@ -32,6 +33,7 @@ func _enter_tree() -> void:
 
 func _exit_tree() -> void:
 	get_tree().auto_accept_quit = previous_auto_accept_quit
+	SoundFx.soften_wind(false)
 
 func _ready() -> void:
 	Engine.time_scale = 1.0
@@ -141,6 +143,7 @@ func _set_session_mode(next: SessionMode) -> void:
 func _apply_session_mode() -> void:
 	var quick_paused := session_mode == SessionMode.QUICK_PAUSED
 	var menu_paused := session_mode == SessionMode.MENU_PAUSED
+	SoundFx.soften_wind(session_mode != SessionMode.PLAYING)
 	# The snake and debris still simulate in slow motion after a loss.
 	gameplay_container.process_mode = Node.PROCESS_MODE_DISABLED if quick_paused or menu_paused else Node.PROCESS_MODE_INHERIT
 	_refresh_steering()
@@ -172,7 +175,6 @@ func _on_player_food_collected(total_food_eaten: int) -> void:
 	if session_mode == SessionMode.GAME_OVER:
 		return
 
-	SoundFx.pickup(total_food_eaten)
 	if total_food_eaten % ROCKS_SPAWN_INTERVAL == 0:
 		spawner.spawn_rock(player, score)
 	
@@ -181,8 +183,13 @@ func _on_player_food_collected(total_food_eaten: int) -> void:
 func _on_player_score_earned(points: int, popup_position: Vector3) -> void:
 	if session_mode == SessionMode.GAME_OVER:
 		return
+	SoundFx.pickup(player.food_eaten, points)
 	update_score(points)
 	if not is_instance_valid(score_popup) or not score_popup.can_combine(popup_position):
+		# Combine nearby flashes with their score so a cluster never whites out the head.
+		var burst := PICKUP_BURST.instantiate()
+		burst.position = gameplay_container.to_local(Vector3(popup_position.x, 0.024, popup_position.z))
+		gameplay_container.add_child(burst)
 		score_popup = SCORE_POPUP.instantiate()
 		score_popup.camera = camera
 		score_popup.world_position = popup_position
@@ -232,8 +239,7 @@ func save_and_quit() -> void:
 		return
 	is_quitting = true
 	Engine.time_scale = 1.0
-	get_tree().paused = false
-	get_tree().quit()
+	SoundFx.quit_game()
 
 func _save_before_leaving() -> bool:
 	if save_game_state():

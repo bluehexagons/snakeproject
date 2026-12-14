@@ -9,9 +9,8 @@ scene, loads and sets up the destination, then fades out before returning
 input to the game. New Game and Retry clear the current run after the arena resource is ready.
 The main menu asks before discarding a valid save. Continue restores the
 camera and enters quick pause so the player can inspect the board before
-resuming. Desktop loads the resource on a worker thread.
-The single-threaded Web export draws the overlay before loading on the main
-thread. The [Web export shell](../../web/shell.html) shows download progress
+resuming. Both native and Web builds draw the overlay before loading the
+scene on the main thread. The [Web export shell](../../web/shell.html) shows download progress
 and fades into the main menu once the canvas is ready.
 
 ## Arena and session
@@ -47,8 +46,13 @@ and fades into the main menu once the canvas is ready.
   into the PCM. This keeps the room sound on Web sample playback and lets
   mute stop the tails. Pickups and impacts follow a D major pentatonic
   scale. Impacts have a limited voice pool, and warnings and loss share
-  a reserved voice. The title menu plays occasional wind chimes while
-  focused. On Web these wait for input to unlock audio.
+  a reserved voice. Double-score pickups add a fifth between the main
+  strike and its octave.
+- [GlassWind](../../scripts/glass_wind.gd) filters seeded stereo noise
+  through two resonators and crossfades the loop boundary. Its dedicated
+  voice carries across scenes and quiets during pauses and after a loss.
+  The title adds occasional chimes. Web ambience waits for input, and
+  muting or losing focus stops all voices, including their echoes.
 - [DebugTelemetry](../../scripts/debug_telemetry.gd)
   samples body state and aggregates contacts in
   [Web debug builds](testing.md#web-physics-traces).
@@ -91,6 +95,13 @@ A [studio sky](../../shaders/studio_sky.gdshader) supplies static environment
 reflections. The warm key light casts shadows from the rail and low-poly
 proxies attached to the glass bodies. This lets the bodies stay translucent
 while their silhouettes can still anchor them to the floor.
+
+The head casts a jade light and sheds a short wake as it moves.
+[Glint particles](../../shaders/glint.gdshader) turn toward either camera
+and fade with particle age. Each new score popup triggers one
+[pickup burst](../../scenes/pickup_burst.tscn) in the gameplay container.
+The ripple draws between the transparent floor and the pieces. Its tween
+pauses with the snake, independently of the gem shrinking into the head.
 
 The [main menu](../../scenes/menu_snake.tscn) uses the arena's
 [head](../../scenes/snake_head.tscn), [body](../../scenes/snake_bead.tscn)

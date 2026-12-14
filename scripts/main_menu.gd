@@ -33,6 +33,19 @@ var wind := RandomNumberGenerator.new()
 var wind_index := 0
 var notes_left := 0
 
+var previous_auto_accept_quit: bool
+
+func _enter_tree() -> void:
+	previous_auto_accept_quit = get_tree().auto_accept_quit
+	get_tree().auto_accept_quit = false
+
+func _exit_tree() -> void:
+	get_tree().auto_accept_quit = previous_auto_accept_quit
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready():
+		SoundFx.quit_game()
+
 func _ready() -> void:
 	resized.connect(_layout)
 	$Menu/Actions/Quit.visible = not OS.has_feature("web")
@@ -41,7 +54,7 @@ func _ready() -> void:
 	continue_button.pressed.connect(_continue)
 	new_game_button.pressed.connect(on_new_game_pressed)
 	help_button.pressed.connect(_show_guide)
-	$Menu/Actions/Quit.pressed.connect(get_tree().quit)
+	$Menu/Actions/Quit.pressed.connect(SoundFx.quit_game)
 	back_button.pressed.connect(_close_dialog)
 	content.get_node("Replace").pressed.connect(ArenaLoading.open_arena.bind(false))
 	dialog.minimum_size_changed.connect(_center_dialog)

@@ -6,25 +6,6 @@
 [sub_resource type="SphereShape3D" id="SphereShape3D_1"]
 radius = 0.25
 
-[sub_resource type="ParticleProcessMaterial" id="SparkMotion"]
-emission_shape = 1
-emission_sphere_radius = 0.27
-direction = Vector3(0, 1, 0)
-spread = 32.0
-initial_velocity_min = 0.16
-initial_velocity_max = 0.42
-gravity = Vector3(0, 0.08, 0)
-scale_min = 0.35
-scale_max = 1.1
-
-[sub_resource type="StandardMaterial3D" id="SparkMaterial"]
-shading_mode = 0
-albedo_color = Color(1, 0.72, 0.37, 1)
-
-[sub_resource type="BoxMesh" id="SparkMesh"]
-material = SubResource("SparkMaterial")
-size = Vector3(0.035, 0.045, 0.035)
-
 [node name="Food" type="Area3D" groups=["food"]]
 collision_layer = 0
 collision_mask = 0
@@ -41,13 +22,3 @@ light_energy = 1.55
 light_specular = 0.42
 omni_range = 3.2
 omni_attenuation = 1.95
-
-[node name="Particles" type="GPUParticles3D" parent="."]
-cast_shadow = 0
-amount = 11
-lifetime = 1.05
-preprocess = 1.05
-fixed_fps = 30
-visibility_aabb = AABB(-1, -0.5, -1, 2, 2, 2)
-process_material = SubResource("SparkMotion")
-draw_pass_1 = SubResource("SparkMesh")

@@ -53,6 +53,8 @@ func run() -> void:
 	check(main.score == 60, "Pickup scoring was not exactly once per food")
 	check(main.score_popups.get_child_count() == 1 and main.score_popup.text == "+60",
 		"Nearby pickups did not combine into one readable score popup")
+	var bursts: Array[Node] = main.gameplay_container.find_children("PickupBurst*", "MeshInstance3D", false, false)
+	check(bursts.size() == 1, "A cluster of pickups stacked multiple bursts")
 	check(is_equal_approx(player.mass, 1.0) and player.collision_shape.scale.is_equal_approx(Vector3.ONE), "Eating changed head collision or mass")
 	await get_tree().physics_frame
 	check(player.linear_velocity.dot(Vector3.FORWARD) > 1.0, "Pickup did not apply a forward impulse")
@@ -75,12 +77,15 @@ func run() -> void:
 				check(segment.global_position.is_finite() and absf(segment.global_position.y - 0.35) < 0.01, "Body left the playable ground plane")
 				max_link = maxf(max_link, segment.global_position.distance_to(segment.target.global_position))
 		Input.action_release(action)
+	check(player.wake.emitting, "A moving snake lost its particle wake")
+	check(not bursts.is_empty() and not is_instance_valid(bursts.front()), "The pickup ripple remained after the sparks ended")
 	check(not player.has_lost, "Normal steering unexpectedly killed the player")
 	# Contact can temporarily stretch a link while a new piece rounds a corner.
 	check(max_link < 1.25, "Body stretched too far during a turn: %f" % max_link)
 	check(max_step < 0.3, "Tail teleported during movement: %f" % max_step)
 	for frame in 100:
 		await get_tree().physics_frame
+	check(not player.wake.emitting, "A stationary snake kept emitting a wake")
 	check(player.linear_velocity.length() < 0.2, "Player did not settle after coasting")
 	for frame in 18:
 		await get_tree().physics_frame
@@ -603,6 +608,9 @@ func _check_speed_scoring() -> void:
 	Input.action_release("move_right")
 	check(main.player.food_eaten == 1 and main.player.segments.size() == 1, "A cruising pickup failed to grow the body")
 	check(main.score == 20, "A cruising pickup did not award double the stationary score")
+	var fast_chime := SoundFx._clips[SoundFx.Cue.SWIFT_PICKUP]
+	check(SoundFx._cue_voices.any(func(voice): return voice.playing and voice.stream == fast_chime),
+		"A double-score pickup did not play the extra harmony")
 	main.free()
 	check(GameState.delete_save_game(), "Failed to clear speed scoring fixture")
 

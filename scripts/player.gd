@@ -66,6 +66,9 @@ var stuck_elapsed: float = 0.0
 var motion_sample_elapsed: float = 0.0
 var motion_sample_start: Vector2
 
+@onready var wake: GPUParticles3D = $Wake
+@onready var radiance: OmniLight3D = $Radiance
+
 func _ready() -> void:
 	super()
 	material_type = PhysicsConstants.MATERIAL_PLAYER
@@ -85,6 +88,7 @@ func _face_travel_direction() -> void:
 
 func _physics_process(delta: float) -> void:
 	_face_travel_direction()
+	_update_wake()
 	input_dir = Vector3.ZERO
 	if OS.is_debug_build() and Input.is_action_just_pressed("toggle_unkillable"):
 		unkillable = not unkillable
@@ -116,6 +120,14 @@ func _physics_process(delta: float) -> void:
 			finish_digestion()
 		else:
 			_update_digestion_mesh()
+
+func _update_wake() -> void:
+	var speed := Vector2(linear_velocity.x, linear_velocity.z).length()
+	var motion := smoothstep(2.0, max_speed, speed) if not has_lost else 0.0
+	var surge := clampf(pickup_speed_bonus / PICKUP_IMPULSE, 0.0, 1.0)
+	wake.emitting = motion > 0.0
+	wake.amount_ratio = motion * (0.52 + 0.48 * surge)
+	radiance.light_energy = 0.62 + 0.38 * motion + 1.45 * surge
 
 func _update_stuck(delta: float) -> void:
 	if not has_started_moving or unkillable:
@@ -289,6 +301,7 @@ func restore_from_save_data(state: Dictionary) -> void:
 				facing_direction = Vector3.FORWARD
 	# Continue shows the board before the first physics tick.
 	_face_travel_direction()
+	_update_wake()
 	food_eaten = max(int(state.get("food_eaten", 0)), 0)
 	current_speed_boost = clampf(float(state.get("current_speed_boost", SPEED_BOOST_BASE)), SPEED_BOOST_BASE, MAX_SPEED_BOOST)
 	max_speed = calculate_max_speed(current_speed_boost)
