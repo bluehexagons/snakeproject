@@ -30,6 +30,12 @@ links to local setup, architecture, testing, and release verification.
   For the existing managed Godot preview follow the [refresh and verification
   steps](docs/distribution/releases.md#basaltwater-builds-and-preview). Use
   the packaged Web directory and verify the served snapshot after publishing.
+- Rehearse the [itch.io plan](docs/distribution/itch.md) with
+  `basaltw manifest check --tag "$(cat build/release/web/version.txt)" --assets-dir build/release --checksums SHA256SUMS --json`.
+  Keep both channels tied to the same GitHub release. Storefront uploads,
+  page changes and release tags need explicit authorization.
+- Preview [cleanup rules](docs/distribution/releases.md#cleanup) before
+  removal. Preserve the last successful release and its recovery copy.
 - Treat pushing a version tag as publishing. Use the tested commit on `main`,
   match the tag to the game and Windows version fields, and verify both the
   release asset and the Pages version after publication.

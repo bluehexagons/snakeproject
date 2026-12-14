@@ -19,3 +19,9 @@ __pycache__/
 
 # Blender backup files
 /artwork/blender/*.blend[0-9]*
+
+# Only shared Basaltwater policy belongs in Git.
+/.basaltwater/*
+!/.basaltwater/cleanup.json
+!/.basaltwater/publishing.json
+/artifacts/review/

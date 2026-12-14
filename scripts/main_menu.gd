@@ -10,9 +10,9 @@ Esc / Start   Pause menu
 Space   Quick pause
 F / Y   Switch camera"""
 
-const SHORT_GUIDE = """Steer with WASD, arrows, stick, D-pad, mouse hold or touch drag.
-Collect gems. Avoid walls and red objects. Keep moving!
-Esc / Start to pause · F / Y for camera"""
+const SHORT_GUIDE = """Steer with WASD, arrows, stick or D-pad. Hold left click or drag to aim.
+Grab gold gems. Avoid walls and red pieces. Keep moving!
+Esc / Start   Menu     Space   Pause     F / Y   Camera"""
 
 @onready var menu: VBoxContainer = $Menu
 @onready var actions: VBoxContainer = $Menu/Actions
@@ -50,6 +50,9 @@ func _ready() -> void:
 	resized.connect(_layout)
 	$Menu/Actions/Quit.visible = not OS.has_feature("web")
 	$Menu/Best/Score.text = "Best score   %d" % GameState.get_best_score()
+	# Embedded games can have a working in-memory filesystem without
+	# permission to keep it when the player closes the tab.
+	$Menu/Temporary.visible = OS.has_feature("web") and not OS.is_userfs_persistent()
 	$Version.text = "v%s" % ProjectSettings.get_setting("application/config/version")
 	continue_button.pressed.connect(_continue)
 	new_game_button.pressed.connect(on_new_game_pressed)

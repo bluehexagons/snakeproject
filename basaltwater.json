@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "build_runtimes": ["python"],
   "components": [
     {
       "name": "snake3d",
@@ -16,6 +17,7 @@
     ],
     "test": [
       { "argv": ["./scripts/verify_project.sh"] },
+      { "argv": ["python3", "scripts/verify_release.py"] },
       { "argv": ["sha256sum", "--check", "SHA256SUMS"], "directory": "build/release" }
     ]
   },

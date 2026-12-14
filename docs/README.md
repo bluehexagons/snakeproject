@@ -12,4 +12,5 @@ For reporting bugs or opening a pull request, see [Contributing](../CONTRIBUTING
 ## Distribution
 
 - [Builds and releases](distribution/releases.md) covers local exports, packaging, and tagged releases.
+- [itch.io release checklist](distribution/itch.md) covers channels, rehearsal and storefront verification.
 - [Asset inventory](distribution/assets.md) describes the CC0 dedication and third-party attribution.

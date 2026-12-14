@@ -1,13 +1,29 @@
 {
   "version": 1,
-  "instructions": "Stop packaging before cleanup. Successful packages can be held by release jobs and managed previews.",
-  "preserve": ["build/.gdignore", "build/release", "build/.release-previous", "build/web", "build/windows"],
+  "instructions": "Stop exports and local servers before cleanup. Check that no preview, release or QA session uses the target. Keep the packaged release and its recovery copy.",
+  "preserve": [
+    "build/.gdignore", "build/.release.lock", "build/release", "build/.release-previous",
+    ".godot", "artwork", "third_party", "artifacts/archive"
+  ],
   "rules": [
     {
       "name": "abandoned-release-stage",
       "paths": ["build/.release-stage"],
       "strategy": "generated",
-      "instructions": "Remove staging from an interrupted release after confirming no release packager is running. The packager also clears this directory itself on the next run."
+      "instructions": "Only remove an interrupted stage while packaging is idle. The packager also clears this directory on its next run."
+    },
+    {
+      "name": "local-exports",
+      "paths": ["build/web", "build/web-debug", "build/windows"],
+      "strategy": "generated",
+      "instructions": "Rebuild disposable local exports from the Godot presets. Retain any evidence stored alongside them before removal."
+    },
+    {
+      "name": "release-review",
+      "paths": ["artifacts/review"],
+      "strategy": "agent",
+      "archive": "artifacts/archive",
+      "instructions": "Review private captures and receipts individually. Keep only sanitized milestones in the archive with date, revision, source and checksum."
     }
   ]
 }

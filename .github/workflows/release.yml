@@ -81,6 +81,11 @@ jobs:
           else
             gh release create "$GITHUB_REF_NAME" "${assets[@]}" --verify-tag --generate-notes
           fi
+          # Publishing and Pages must refer to the same build, even after a rerun.
+          gh release download "$GITHUB_REF_NAME" --dir published \
+            --pattern "${assets[0]}" --pattern "${assets[1]}" --pattern SHA256SUMS
+          cmp SHA256SUMS published/SHA256SUMS
+          (cd published && sha256sum --check SHA256SUMS)
 
   pages:
     needs: publish

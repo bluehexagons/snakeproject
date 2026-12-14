@@ -1,7 +1,7 @@
 # Snake 3D
 
-A 3D survival game. Eat glowing food, grow your snake, and stay moving as
-rocks fall into the arena.
+Steer a rolling jade snake through a glass arena. Collect gold gems, shatter
+gray rocks and keep moving as your tail grows.
 
 [Play in your browser](https://bluehexagons.github.io/snakeproject/) or
 [download the Windows build](https://github.com/bluehexagons/snakeproject/releases/latest).
@@ -28,9 +28,8 @@ menus with the arrow keys, Tab, and Enter, or the D-pad and A / Cross.
   into a short lunge. Faster pickups earn more points, from 10 to 30.
 - Ground rings mark incoming rocks. A hard, direct hit during a lunge can
   shatter gray rocks. Red rocks, arena walls, and falling off the arena end
-  the run. An X marks deadly rocks and body pieces. Blue body pieces can block
-  you, and pieces that hit a wall turn
-  red and become lethal to the head.
+  the run. An X marks deadly rocks and body pieces. Jade body pieces can block
+  you. Pieces that hit a wall turn red and become lethal to the head.
 - Release steering to coast. Steer straight back to brake and reverse, or
   aim diagonally back to slow down and make a tighter turn. Once you start
   moving, keep making progress. If you stop or get pinned, the head changes
@@ -46,8 +45,8 @@ while you try to leave, the game stays paused so you can try again.
 
 **New Game** asks before replacing a saved run. **Retry** starts a fresh
 run after a loss. Your best score carries over. In the browser, use the same
-site and
-browser profile to continue. On Windows, saves live in
+site and browser profile to continue. If the menu says saves last only in
+this tab, browser storage is unavailable. On Windows, saves live in
 `%APPDATA%\Godot\app_userdata\snake3d`.
 
 ## Project documentation

@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "builds": {
+    "web": {
+      "archive": "snake3d-{tag}-web.zip"
+    },
+    "windows": {
+      "archive": "snake3d-{tag}-windows-x86_64.zip"
+    }
+  },
+  "itch": {
+    "game": "bluehexagons/snake-3d",
+    "channels": {
+      "web": "web",
+      "windows": "windows"
+    }
+  }
+}
