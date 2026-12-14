@@ -231,7 +231,7 @@ func _check_device_controls() -> void:
 	var window = get_window()
 	var original_size = window.size
 	var resolutions := [
-		Vector2i(320, 640), Vector2i(568, 320), Vector2i(640, 480),
+		Vector2i(320, 640), Vector2i(960, 540), Vector2i(568, 320), Vector2i(640, 480),
 		Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(1440, 540),
 	]
 	for resolution in resolutions:
@@ -887,6 +887,8 @@ func _check_rock_impacts() -> void:
 			check(main.player.food_eaten == (21 if fast else 1), "%s: the snake missed the pickup before impact" % impact_case)
 		if oncoming:
 			check(main.player.pickup_speed_bonus == 0.0, "The oncoming-rock fixture still had a pickup boost")
+		var expected_breaks := 1 if impact_case == "hard_boost" else 0
+		check(main.player.rocks_broken == expected_breaks, "%s: incorrect count of shattered rocks" % impact_case)
 		match impact_case:
 			"hard_boost":
 				check(main.session_mode != main.SessionMode.GAME_OVER, "Shattering a gray rock ended the run")

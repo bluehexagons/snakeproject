@@ -51,7 +51,7 @@ cleanup() {
 
 # Recover a prior swap or clear staging left by an interrupted build.
 restore_previous
-rm -rf -- "$stage_dir" "$previous_dir"
+rm -rf -- "$stage_dir"
 mkdir -m 700 -- "$stage_dir"
 trap cleanup EXIT
 trap 'exit 130' INT
@@ -101,10 +101,12 @@ python3 scripts/verify_release.py "$stage_dir" >&2
   sha256sum snake3d-*.zip > SHA256SUMS
 )
 
+# Rotate only after the replacement passed every archive check. Keep the
+# last good package available for rollback between successful builds.
 if [[ -d "$package_dir" ]]; then
+  rm -rf -- "$previous_dir"
   mv -T -- "$package_dir" "$previous_dir"
 fi
 chmod 755 "$stage_dir"
 mv -T -- "$stage_dir" "$package_dir"
-rm -rf -- "$previous_dir"
 printf '%s\n' "$package_dir"

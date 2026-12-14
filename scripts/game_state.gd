@@ -113,8 +113,9 @@ func is_valid_save_data(data: Dictionary) -> bool:
 	if not is_valid_saved_score(data.get("score")):
 		return false
 
-	if data.has("angled_view") and not data.angled_view is bool:
-		return false
+	for key in ["angled_view", "is_new_best"]:
+		if data.has(key) and not data[key] is bool:
+			return false
 
 	var player_state: Variant = data.get("player_state")
 	if not player_state is Dictionary:
@@ -128,8 +129,9 @@ func is_valid_save_data(data: Dictionary) -> bool:
 
 	if not _has_valid_physics_scalars(player_state):
 		return false
-	if player_state.has("food_eaten") and not is_valid_saved_score(player_state.food_eaten):
-		return false
+	for key in ["food_eaten", "rocks_broken"]:
+		if player_state.has(key) and not is_valid_saved_score(player_state[key]):
+			return false
 	if player_state.has("current_speed_boost") and not _is_finite_number(player_state.current_speed_boost):
 		return false
 	if player_state.has("has_started_moving") and not player_state.has_started_moving is bool:

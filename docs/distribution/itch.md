@@ -27,6 +27,23 @@ Web directory for the private preview. Check startup, steering, both cameras,
 pause, sound, focus loss and Continue after reloading. Test the Windows
 download on Windows from a newly extracted folder.
 
+## Cover and screenshots
+
+Run `./scripts/render_storefront.sh` on Linux with a 1920 × 1080 or larger
+display. On a headless host use
+`xvfb-run -a -s "-screen 0 2060x1200x24" ./scripts/render_storefront.sh`.
+Review the PNGs in `artifacts/review/itch` before uploading them manually.
+
+- `cover.png` uses the menu models, materials and Inkscape title at 1260 × 1000.
+  Check the lettering and silhouette at 315 × 250 as well.
+- Use the three 1920 × 1080 screenshots in numerical order. The
+  [renderer](../../artwork/storefront/render.gd) starts with an isolated
+  save and steers through a pickup and turn in the live arena. The menu
+  capture shows the desktop controls.
+
+The image sizes follow the [itch.io listing guide](https://itch.io/docs/creators/getting-started).
+Keep these images separate from the two playable archives.
+
 ## Storefront handoff
 
 1. After an authorized [tagged release](releases.md#publishing-a-release),
@@ -58,10 +75,18 @@ download on Windows from a newly extracted folder.
 
 **Snake 3D**
 
-Steer a rolling snake of jade glass across an etched arena. Collect gold gems
-to grow, then use the burst of speed to shatter gray rocks. Every turn gets
-tighter as your tail grows. Watch for red pieces, avoid the walls and keep
-moving.
+**Short description**  Roll a glass snake through a shifting field of rocks. Chase gold, break stone and stay clear of your own tail.
+
+**Description**
+
+Every gem adds a jade bead to your snake and sends you lunging forward.
+Line up a gray rock just beyond the gem and you can smash straight through.
+The faster you collect, the more points you earn.
+
+Watch the edges. A bead that touches the rail turns red and becomes deadly.
+Dodge anything marked with an X, keep moving and see how long you can make
+your snake. Switch between two camera angles and listen for glass chimes
+over the wind.
 
 Play with WASD, arrow keys or a controller. Hold the left mouse button to
 aim, or drag on the playfield. Press F to switch views, Space to pause or

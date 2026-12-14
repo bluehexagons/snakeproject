@@ -17,7 +17,8 @@ On Windows, extract the ZIP and run `snake3d.exe` from the extracted folder.
 | Gamepad | Left stick or D-pad | Start/Menu | Y / Triangle |
 
 Choose **How to Play** for a quick guide. Use the speaker button or
-the pause menu to mute sound. The game remembers your choice.
+the pause menu to mute sound. The game remembers your choice. After each
+run, see your score, gems collected, rocks shattered and a tip for the next run.
 
 Switch between overhead and angled views with the camera control. Navigate
 menus with the arrow keys, Tab, and Enter, or the D-pad and A / Cross.

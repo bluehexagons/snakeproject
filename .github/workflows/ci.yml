@@ -33,3 +33,75 @@ jobs:
       - name: Run smoke and gameplay tests on Windows
         if: runner.os == 'Windows'
         run: ./scripts/verify_project.ps1
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check that the tagged commit is on main
+        if: github.ref_type == 'tag'
+        run: |
+          git merge-base --is-ancestor HEAD origin/main || {
+            echo "Release tags must point to a commit on main." >&2
+            exit 1
+          }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - uses: ./.github/actions/setup-godot
+        with:
+          export-templates: 'true'
+      - name: Build Windows and Web release packages
+        id: package
+        run: |
+          version=--current
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then version="$GITHUB_REF_NAME"; fi
+          directory="$(bash scripts/package_release.sh "$version")"
+          printf 'directory=%s\n' "$directory" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-downloads
+          path: |
+            ${{ steps.package.outputs.directory }}/*.zip
+            ${{ steps.package.outputs.directory }}/SHA256SUMS
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+          overwrite: true
+      - if: github.ref_type == 'tag'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: ${{ steps.package.outputs.directory }}/web
+          retention-days: 7
+
+  windows-download:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-downloads
+      - name: Start the extracted Windows game without a checkout or editor
+        shell: pwsh
+        run: |
+          $archive = Get-Item snake3d-*-windows-x86_64.zip
+          $hash = (Get-FileHash -Algorithm SHA256 $archive.FullName).Hash.ToLowerInvariant()
+          if ("$hash  $($archive.Name)" -cnotin (Get-Content SHA256SUMS)) {
+            throw "Windows download checksum mismatch"
+          }
+          $folder = Join-Path $env:RUNNER_TEMP 'Snake 3D'
+          Expand-Archive -LiteralPath $archive.FullName -DestinationPath $folder
+          Set-Location -LiteralPath $folder
+          $game = Start-Process -FilePath .\snake3d.exe -PassThru -Wait -NoNewWindow -ArgumentList @(
+            '--headless', '--audio-driver', 'Dummy', '--log-file', 'startup.log', '--quit-after', '15'
+          )
+          $log = Get-Content -Raw startup.log
+          Write-Output $log
+          if ($game.ExitCode -ne 0 -or $log -notmatch 'Godot Engine' -or $log -match 'ERROR:') {
+            throw "Packaged game failed to start (exit $($game.ExitCode))"
+          }

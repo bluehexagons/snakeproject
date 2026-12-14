@@ -8,6 +8,13 @@ const LOSS_MESSAGES = {
 	Player.Loss.STUCK: "You stopped for three seconds.",
 	Player.Loss.FALL: "You fell out of the arena.",
 }
+const LOSS_TIPS = {
+	Player.Loss.WALL: "Release early to coast, or steer back to brake before the rail.",
+	Player.Loss.ROCK: "Only gray rocks can break. Watch for the X on red rocks.",
+	Player.Loss.BODY: "A tail piece that hits the rail turns red. Give it room on the next turn.",
+	Player.Loss.STUCK: "Steer straight back to reverse out of a tight spot.",
+	Player.Loss.FALL: "Turn toward open tiles before you reach the edge.",
+}
 const VIEWPORT_MARGIN = 16.0
 const HUD_MARGIN = 12.0
 const HUD_CARD_WIDTH = 230.0
@@ -47,6 +54,9 @@ var shown_speed := -1.0
 
 func _ready() -> void:
 	get_viewport().size_changed.connect(_layout_hud)
+	# Wrapped labels report their final height after the first layout pass.
+	for panel in [pause_menu, game_over_menu]:
+		panel.get_node("VBoxContainer").minimum_size_changed.connect(_fit_panel_to_viewport.bind(panel))
 	pause_button.pressed.connect(func(): pause_requested.emit())
 	$ActionBar/CameraButton.pressed.connect(func(): camera_requested.emit())
 	steering.hint_changed.connect(_set_hint)
@@ -138,7 +148,7 @@ func _refresh_stats_text(force := false) -> void:
 		return
 	shown_length = length
 	shown_speed = speed
-	var stats_format := "Length %d\nSpeed %.1f×" if compact_hud or length >= 100 else "Length %d  ·  Speed %.1f×"
+	var stats_format := "Length %d\nSpeed %.2f×" if compact_hud or length >= 100 else "Length %d  ·  Speed %.2f×"
 	stats_label.text = stats_format % [length, speed]
 
 func _process(delta: float) -> void:
@@ -222,11 +232,17 @@ func show_save_error() -> void:
 
 func show_game_over(final_score: int, best_score: int, is_new_best: bool, reason: Player.Loss) -> void:
 	loss_label.text = LOSS_MESSAGES[reason]
+	$GameOverMenu/VBoxContainer/Tip.text = LOSS_TIPS[reason]
+	$GameOverMenu/VBoxContainer/RunStats.text = "Gems  %d     ·     Rocks broken  %d" % [
+		player.food_eaten, player.rocks_broken]
+	score_label.hide()
+	stats_label.hide()
+	$ScorePopups.hide()
 	action_bar.hide()
 	control_hint.hide()
 	gameplay_pause_label.hide()
 	$GameOverMenu/VBoxContainer/ScoreLabel.text = "Score  ·  %d" % final_score
-	var summary: Label = $GameOverMenu/VBoxContainer/SummaryLabel
+	var summary: Label = $GameOverMenu/VBoxContainer/Record/SummaryLabel
 	summary.text = "New best score" if is_new_best else "Best  ·  %d" % best_score
 	if is_new_best:
 		summary.add_theme_color_override("font_color", Color(1.0, 0.87, 0.57))

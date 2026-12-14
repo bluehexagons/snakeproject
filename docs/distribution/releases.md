@@ -41,8 +41,9 @@ bash scripts/package_release.sh v0.6.0
 The script prints `build/release`, which contains the Windows and Web
 directories, `snake3d-vMAJOR.MINOR.PATCH-windows-x86_64.zip`,
 `snake3d-vMAJOR.MINOR.PATCH-web.zip`, and `SHA256SUMS`. The Web ZIP has
-`index.html` at its root. Use `--current` in place of a tag for local builds. Each successful run replaces the previous package. Failed builds
-leave the previous package available. Copy output you need to retain to your
+`index.html` at its root. Use `--current` in place of a tag for local builds. Each successful run keeps the preceding
+package in `build/.release-previous`. Failed exports leave the current
+package and its recovery copy in place. Copy output you need to retain to your
 release or evidence destination before running the packager again.
 
 The [release checks](../../scripts/verify_release.py) compare the game and
@@ -132,9 +133,9 @@ git push origin refs/tags/v0.6.0
 ```
 
 The [release workflow](../../.github/workflows/release.yml) reruns CI on the tagged
-commit, then checks that the commit is on `main` and that the game and Windows
-versions match the tag. It builds the Windows x86-64 ZIP and Web export,
-publishes both ZIPs and the checksum file to GitHub Releases, and deploys the Web export to Pages if
+commit. CI checks that the commit is on `main` and that the game and Windows
+versions match the tag. It builds both ZIPs and starts the extracted Windows
+executable. After all checks pass, the workflow publishes both ZIPs and the checksum file to GitHub Releases, and deploys the Web export to Pages if
 the tag is GitHub's latest release. Pages uses **GitHub Actions** as its source.
 The `github-pages` environment allows tags matching
 `v[0-9]*.[0-9]*.[0-9]*`.

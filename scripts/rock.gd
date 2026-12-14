@@ -123,11 +123,12 @@ func _integrate_forces(state: PhysicsDirectBodyState3D):
 
 	super._integrate_forces(state)
 
-func shatter_from_lunge(impulse: float) -> void:
+func shatter_from_lunge(impulse: float) -> bool:
 	if not is_initialized or is_dangerous or is_shattering or impulse < BREAK_IMPULSE:
-		return
+		return false
 	is_shattering = true
 	break_rock.call_deferred()
+	return true
 
 func get_save_data() -> Dictionary:
 	var base_data = super.get_save_data()

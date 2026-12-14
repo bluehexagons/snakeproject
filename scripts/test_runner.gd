@@ -265,6 +265,7 @@ func _check_arena_loading() -> bool:
 	arena.player.has_started_moving = true
 	arena.player.stuck_elapsed = 1.5
 	arena.camera.toggle_view()
+	arena.player.rocks_broken = 2
 	arena.update_score(87)
 	arena.return_to_main_menu()
 	if not ArenaLoading.is_transitioning() or not tree.paused:
@@ -288,6 +289,9 @@ func _check_arena_loading() -> bool:
 		push_error("Continue did not restore the saved run through the loading screen")
 		return false
 
+	if not arena.is_new_best or arena.player.rocks_broken != 2:
+		push_error("Continue lost the record or rock count")
+		return false
 	if arena.session_mode != arena.SessionMode.QUICK_PAUSED or arena.ui.steering.steering_enabled:
 		push_error("Restoring a saved run did not wait for the player")
 		return false
@@ -311,10 +315,18 @@ func _check_arena_loading() -> bool:
 		push_error("Resume did not start the restored run")
 		return false
 	arena.game_over()
+	var results := arena.get_node("UI/GameOverMenu/VBoxContainer")
+	if results.get_node("Record/SummaryLabel").text != "New best score" or not results.get_node("RunStats").text.ends_with("2"):
+		push_error("The recap did not show the restored record and broken rocks")
+		return false
 	arena.ui.on_retry_pressed()
 	await ArenaLoading.transition_finished
 	if ArenaLoading.screen.visible or tree.paused or tree.current_scene.score != 0 or Engine.time_scale != 1.0:
 		push_error("Retry did not hand control to a fresh arena at normal speed")
+		return false
+
+	if tree.current_scene.is_new_best or tree.current_scene.player.rocks_broken != 0:
+		push_error("Retry kept the previous run's stats")
 		return false
 
 	# Let the new arena tick and leave it through the normal scene-change path
@@ -449,7 +461,7 @@ func _check_save_validation() -> bool:
 		push_error("Minimal legacy save was rejected")
 		return false
 	var cases: Array[Dictionary] = []
-	for field in ["food_eaten", "current_speed_boost", "current_scale", "ground_contact_timer",
+	for field in ["food_eaten", "rocks_broken", "current_speed_boost", "current_scale", "ground_contact_timer",
 			"is_grounded", "has_started_moving", "stuck_elapsed", "pending_pickup_impulse",
 			"pickup_speed_bonus", "digestion_timer"]:
 		var malformed = valid.duplicate(true)
@@ -490,6 +502,7 @@ func _check_save_validation() -> bool:
 		{"rocks": [{"position": {"x": 0, "y": 1, "z": 0}, "spawn_timer": {}}]},
 		{"food_positions": [null]},
 		{"angled_view": "false"},
+		{"is_new_best": "false"},
 	]:
 		var malformed = valid.duplicate(true)
 		malformed.merge(entry)

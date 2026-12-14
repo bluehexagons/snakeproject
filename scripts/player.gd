@@ -50,6 +50,7 @@ var segments: Array[Segment] = []
 var trail: Array[Vector3] = []
 var has_started_moving: bool = false
 var food_eaten: int = 0
+var rocks_broken := 0
 var current_speed_boost: float = SPEED_BOOST_BASE
 var is_dead: bool = false
 var has_lost: bool = false
@@ -265,6 +266,7 @@ func get_save_data() -> Dictionary:
 	var base_data = super.get_save_data()
 	base_data["facing_direction"] = SaveVector.encode(facing_direction)
 	base_data["food_eaten"] = food_eaten
+	base_data["rocks_broken"] = rocks_broken
 	base_data["current_speed_boost"] = current_speed_boost
 	base_data["pending_pickup_impulse"] = pending_pickup_impulse
 	base_data["pickup_speed_bonus"] = pickup_speed_bonus
@@ -301,12 +303,13 @@ func restore_from_save_data(state: Dictionary) -> void:
 				facing_direction = Vector3.FORWARD
 	# Continue shows the board before the first physics tick.
 	_face_travel_direction()
-	_update_wake()
+	rocks_broken = int(state.get("rocks_broken", 0))
 	food_eaten = max(int(state.get("food_eaten", 0)), 0)
 	current_speed_boost = clampf(float(state.get("current_speed_boost", SPEED_BOOST_BASE)), SPEED_BOOST_BASE, MAX_SPEED_BOOST)
 	max_speed = calculate_max_speed(current_speed_boost)
 	pending_pickup_impulse = float(state.get("pending_pickup_impulse", 0.0))
 	pickup_speed_bonus = float(state.get("pickup_speed_bonus", 0.0))
+	_update_wake()
 	if state.has("digestion_timer"):
 		is_digesting = true
 		digestion_timer = float(state.digestion_timer)
@@ -402,8 +405,10 @@ func _check_lunge_contacts(state: PhysicsDirectBodyState3D) -> void:
 		if not rock:
 			continue
 		var toward_rock := (rock.global_position - state.transform.origin).normalized()
-		if facing_direction.dot(toward_rock) >= ROCK_SHATTER_ALIGNMENT:
-			rock.shatter_from_lunge(state.get_contact_impulse(index).length())
+		if facing_direction.dot(toward_rock) < ROCK_SHATTER_ALIGNMENT:
+			continue
+		if rock.shatter_from_lunge(state.get_contact_impulse(index).length()):
+			rocks_broken += 1
 
 func _drive_velocity(velocity: Vector3, step: float) -> Vector3:
 	if has_lost:

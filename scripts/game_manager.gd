@@ -296,6 +296,7 @@ func save_game_state() -> bool:
 	var save_data = {
 		"score": score,
 		"angled_view": camera.is_third_person,
+		"is_new_best": is_new_best,
 		"player_state": player.get_save_data(),
 		"food_positions": food_positions,
 		"rocks": rock_data
@@ -334,6 +335,9 @@ func load_game_state() -> bool:
 
 	camera.set_view(save_data.get("angled_view", false), false)
 	score = int(save_data.score)
+	# A record is written immediately on pickup. Continuing the same run
+	# should still celebrate it unless a different run has since beaten it.
+	is_new_best = save_data.get("is_new_best", false) and score >= GameState.get_best_score()
 	return true
 
 func _notification(what: int) -> void:
