@@ -51,6 +51,12 @@ func run() -> void:
 	await get_tree().physics_frame
 	check(player.food_eaten == 6 and player.segments.size() == 6, "Rapid pickups lost or duplicated growth")
 	check(main.score == 60, "Pickup scoring was not exactly once per food")
+	var active_lights := 0
+	for food: Food in get_tree().get_nodes_in_group("food"):
+		if food.light.visible:
+			active_lights += 1
+			check(food.is_available(), "An eaten gem kept its light during the pickup animation")
+	check(active_lights == ArenaSpawner.MIN_FOOD_COUNT, "Replacement gems changed the light count")
 	check(main.score_popups.get_child_count() == 1 and main.score_popup.text == "+60",
 		"Nearby pickups did not combine into one readable score popup")
 	var bursts: Array[Node] = main.gameplay_container.find_children("PickupBurst*", "MeshInstance3D", false, false)
@@ -239,6 +245,18 @@ func _check_device_controls() -> void:
 				"%s covers the play area at %s" % [control.name, resolution])
 			check(main.ui.get_viewport_rect().encloses(control.get_global_rect()),
 				"%s extends past the viewport at %s" % [control.name, resolution])
+
+	# Test the largest follow offset at the corner without running physics there.
+	var center: float = main.camera.h_offset
+	player.position = Vector3(10.5, 0.5, -10.5)
+	main.camera.follow(player, 3.0)
+	check(main.camera.h_offset > center, "The camera did not follow the head")
+	_check_camera_framing(main.camera, main.ui.get_play_area(), "following at the corner")
+	main.camera.set_view(true, false)
+	_check_camera_framing(main.camera, main.ui.get_play_area(), "angled at the corner")
+	main.camera.set_view(false, false)
+	player.position = Vector3(0.0, 0.5, 0.0)
+	main.camera.follow(player, 3.0)
 
 	var mouse = InputEventMouseButton.new()
 	mouse.button_index = MOUSE_BUTTON_LEFT

@@ -6,7 +6,7 @@ void fragment() {
 	vec2 p = UV;
 	vec2 edge = min(p, 1.0 - p);
 	float fade = smoothstep(0.0, 0.09, edge.x) * smoothstep(0.0, 0.09, edge.y);
-	float band = p.x * 0.58 + p.y;
+	float band = p.x * 0.58 + p.y + 0.11 * sin(TIME * 0.54);
 	float sheen = 0.13 * exp(-abs(band - 0.41) * 24.0)
 		+ 0.06 * exp(-abs(band - 0.52) * 68.0)
 		+ 0.036 * exp(-abs(band - 1.34) * 17.0);

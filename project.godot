@@ -111,6 +111,8 @@ toggle_unkillable={
 
 [layer_names]
 
+3d_render/layer_2="Local light receivers"
+
 3d_physics/layer_1="Ground"
 3d_physics/layer_2="Rocks"
 3d_physics/layer_3="Head"

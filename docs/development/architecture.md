@@ -28,7 +28,9 @@ and fades into the main menu once the canvas is ready.
   mouse, touch, and gamepad steering. [GameUI](../../scripts/ui.gd) lays out
   the HUD and reports the available play area to
   [GameCamera](../../scripts/game_camera.gd), which orbits the arena on a fixed
-  axis and frames the projected bounds within the available area.
+  axis and frames the projected bounds within the available area. During
+  play it eases toward the head with a bounded lead and pulls back at speed.
+  Quick pause stops tracking while still allowing the player to switch views.
 
 ## Physics and feedback
 
@@ -98,6 +100,18 @@ reflections. The warm key light casts shadows from the rail and low-poly
 proxies attached to the glass bodies. This lets the bodies stay translucent
 while their silhouettes can still anchor them to the floor.
 
+The [air above the board](../../scripts/board_air.gd) uses a single MultiMesh
+for the menu or arena. Its [shader](../../shaders/board_air.gdshader) bends
+thin strips along streamlines. A local seed keeps the effect independent of
+spawn choices. The air and moving studio lights follow the arena pause state.
+
+Render layer 2 receives the local lights on the glass floor. Keeping the
+moving lights off the rocks and handing each light to the next gem immediately
+avoids changing the number of lights on a material during a pickup. When
+entering the arena, the loader draws sample effects and score glyphs under
+the opaque cover so the driver can compile their shaders before play.
+A short particle preprocess on the gem starts the fireflies during loading.
+
 The head casts a jade light and sheds a short wake as it moves.
 [Glint particles](../../shaders/glint.gdshader) turn toward either camera
 and fade with particle age. Each new score popup triggers one
@@ -122,7 +136,7 @@ scales the interface in eighth steps on large windows, with the Web device
 pixel ratio as a minimum. Layout and input use the same logical coordinates
 while the arena renders at the full window resolution.
 
-The loading screen sets its theme at runtime because Godot loads autoload
+The loading screen sets its theme and title at runtime because Godot loads autoload
 scenes before it imports SVGs on a fresh checkout.
 The main menu and HUD share [the arena theme](../../resources/arena_theme.tres)
 for panel and button styling. The HUD projects the head and lethal body

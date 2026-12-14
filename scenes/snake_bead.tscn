@@ -13,7 +13,7 @@ shader_parameter/scales = 1
 shader_parameter/glass_tint = Color(0.06, 0.86, 0.72, 1)
 shader_parameter/glow_tint = Color(0.06, 0.86, 0.72, 1)
 shader_parameter/glow_strength = 0.4
-shader_parameter/opacity = 0.74
+shader_parameter/opacity = 0.67
 
 [node name="SnakeBead" type="MeshInstance3D"]
 cast_shadow = 0

@@ -1,9 +1,14 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/arena_loading.gd" id="1_script"]
 [ext_resource type="Shader" path="res://shaders/menu_backdrop.gdshader" id="3_backdrop"]
 [ext_resource type="Material" path="res://resources/menu_glass.tres" id="4_glass"]
 [ext_resource type="Shader" path="res://shaders/loading_beads.gdshader" id="5_beads"]
+
+[ext_resource type="Shader" path="res://shaders/wordmark.gdshader" id="wordmark"]
+
+[sub_resource type="ShaderMaterial" id="Polish"]
+shader = ExtResource("wordmark")
 
 [sub_resource type="ShaderMaterial" id="Background"]
 shader = ExtResource("3_backdrop")
@@ -45,7 +50,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="Panel" type="Panel" parent="Screen/Center"]
-custom_minimum_size = Vector2(320, 180)
+custom_minimum_size = Vector2(320, 206)
 layout_mode = 2
 mouse_filter = 2
 
@@ -72,11 +77,15 @@ mouse_filter = 2
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="Title" type="Label" parent="Screen/Center/Panel/Content"]
+[node name="Title" type="TextureRect" parent="Screen/Center/Panel/Content"]
+custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
-text = "Snake 3D"
-horizontal_alignment = 1
+mouse_filter = 2
+texture_filter = 4
+material = SubResource("Polish")
+expand_mode = 1
+stretch_mode = 5
+accessibility_name = "Snake 3D"
 
 [node name="Status" type="Label" parent="Screen/Center/Panel/Content"]
 layout_mode = 2

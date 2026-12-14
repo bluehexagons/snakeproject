@@ -81,7 +81,8 @@ void fragment() {
 
 	// Broad studio light through the body, with a separate glossy outer
 	// surface. The broken line in the reflection is the gap between panes.
-	float key = max(dot(reflection, normalize(vec3(-0.43, 0.86, 0.26))), 0.0);
+	float sweep = sin(TIME * 0.34 + MODEL_MATRIX[3].x * 0.21 - MODEL_MATRIX[3].z * 0.12);
+	float key = max(dot(reflection, normalize(vec3(-0.43 + 0.21 * sweep, 0.86, 0.26))), 0.0);
 	float fill = max(dot(reflection, normalize(vec3(0.67, 0.48, -0.56))), 0.0);
 	float bevel = smoothstep(-0.8, 0.88, reflection.y);
 	float return_light = exp(-abs(facing - 0.46) * 12.0);
@@ -91,7 +92,7 @@ void fragment() {
 	if (scales != 0) {
 		glass = jade(glass, normalize(skin_point), UV);
 	}
-	float window = reflection.x + 0.53 * reflection.z + 0.49;
+	float window = reflection.x + 0.53 * reflection.z + 0.49 - 0.26 * sweep;
 	float spread = clamp(fwidth(window) * 0.45, 0.009, 0.17);
 	float strip = 1.0 - smoothstep(0.038 - spread, 0.089 + spread, abs(window));
 	float trace = 1.0 - smoothstep(0.012 - spread, 0.042 + spread, abs(window + 0.17));
@@ -103,6 +104,10 @@ void fragment() {
 	float bounce = pow(fill, 16.0) * 0.39 + pow(fill, 110.0) * 0.48;
 	glass = mix(glass, mix(glass_tint.rgb, ice, 0.40), rim) + glass_tint.rgb * rim * 0.21;
 	glass += ice * (softbox + bounce) + vec3(1.0, 0.96, 0.86) * shine;
+	// Amber and blue split along the inner edge of the clear shell.
+	float internal = exp(-abs(facing - 0.32) * 17.0);
+	glass += mix(ice, vec3(1.0, 0.68, 0.27), smoothstep(-0.6, 0.6, reflection.x))
+		* internal * (0.14 + 0.12 * reflection.z);
 	ALBEDO = mix(glass, vec3(1.0), impact * 0.7);
 	ALPHA = clamp(opacity + rim * 0.40 + (shine + softbox + bounce) * 0.55 + impact * 0.23, 0.0, 0.99);
 }

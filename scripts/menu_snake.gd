@@ -54,7 +54,9 @@ func _pose(seconds: float) -> void:
 		bead.position = Vector3(point.x, bead.radius * bead.scale.x, point.y)
 		distance += NECK_LENGTH if index == 0 else SPACING
 	head.look_at(Vector3(gem.position.x, head.position.y, gem.position.z))
+	gem.position.y = 0.57 + 0.08 * sin(seconds * 1.75)
 	gem.rotation.y = seconds * 0.85
+	$Pieces/Gem/Glow.light_energy = 1.85 + 0.27 * sin(seconds * 1.75)
 
 func fit_area(area: Rect2, viewport: Vector2) -> void:
 	$Pieces.visible = area.size.y > 130

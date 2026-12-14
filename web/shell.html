@@ -28,7 +28,8 @@
 			position: fixed;
 			inset: 0;
 			display: grid;
-			place-items: center;
+			place-items: safe center;
+			overflow: auto;
 			padding: 12px;
 			background:
 				repeating-linear-gradient(52deg, #06191e55 0 2px, #63978514 3px, transparent 5px 96px),
@@ -75,6 +76,37 @@
 			overflow-wrap: anywhere;
 		}
 
+		.strand {
+			display: flex;
+			justify-content: center;
+			gap: 12px;
+			margin: 16px auto;
+		}
+
+		.strand i {
+			width: 16px;
+			height: 16px;
+			border-radius: 50%;
+			background:
+				radial-gradient(circle at 34% 23%, white 3%, transparent 19%),
+				radial-gradient(circle at 60% 70%, #58ffe5, #047561 38%, #063737 62%, #93ffe4 80%);
+			box-shadow: inset 0 0 2px #bafff6, 0 1px 6px #00ffcc40;
+			animation: lift 1.65s ease-in-out infinite;
+		}
+
+		.strand i:nth-child(2) { animation-delay: 0.17s; }
+		.strand i:nth-child(3) {
+			background: radial-gradient(circle at 34% 23%, white, #ffdf76 16%, #be570e 56%, #ffdf76 77%);
+			animation-delay: 0.34s;
+		}
+		.strand i:nth-child(4) { animation-delay: 0.51s; }
+		.strand i:nth-child(5) { animation-delay: 0.68s; }
+
+		@keyframes lift {
+			0%, 60%, 100% { transform: translateY(2px); }
+			30% { transform: translateY(-4px) scale(1.16); box-shadow: 0 0 10px #c6fff59c; }
+		}
+
 		progress {
 			appearance: none;
 			display: block;
@@ -107,7 +139,7 @@
 			appearance: auto;
 		}
 
-		progress[hidden] {
+		progress[hidden], .strand[hidden] {
 			display: none;
 		}
 
@@ -123,12 +155,13 @@
 		}
 
 		@media (prefers-reduced-motion: reduce) {
+			.strand i { animation: none; }
 			#startup {
 				transition-duration: 0s;
 			}
 		}
 	</style>
-	<noscript><style>#startup-status, progress { display: none; }</style></noscript>
+	<noscript><style>#startup-status, .strand, progress { display: none; }</style></noscript>
 </head>
 <body>
 	<canvas id="canvas" tabindex="0" inert aria-label="Snake 3D game">
@@ -137,7 +170,8 @@
 	<div id="startup">
 		<div class="pane">
 			<h1>Snake 3D</h1>
-			<p id="startup-status" role="status">Loading the game…</p>
+			<p><span id="startup-status" role="status">Loading the game…</span><span id="percent" aria-hidden="true"></span></p>
+			<div class="strand" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 			<progress id="startup-progress" aria-label="Game download progress"></progress>
 			<button id="retry" hidden>Try again</button>
 			<noscript><p>Enable JavaScript to play Snake 3D.</p></noscript>
@@ -149,6 +183,7 @@
 		const canvas = document.getElementById('canvas');
 		const startup = document.getElementById('startup');
 		const status = document.getElementById('startup-status');
+		const percent = document.getElementById('percent');
 		const progress = document.getElementById('startup-progress');
 
 		const retry = document.getElementById('retry');
@@ -168,11 +203,17 @@
 					onProgress(current, total) {
 						if (total > 0 && current >= total) {
 							status.textContent = 'Starting Snake 3D…';
+							percent.textContent = '';
+							progress.style.visibility = 'hidden';
+							return;
 						}
+						progress.style.visibility = '';
 						if (total > 0) {
+							percent.textContent = ' ' + Math.floor(current * 100 / total) + '%';
 							progress.max = total;
 							progress.value = current;
 						} else {
+							percent.textContent = '';
 							progress.removeAttribute('value');
 						}
 					},
@@ -189,6 +230,8 @@
 				console.error(error);
 				startup.classList.remove('revealed');
 				progress.hidden = true;
+				percent.textContent = '';
+				startup.querySelector('.strand').hidden = true;
 				retry.hidden = false;
 				retry.focus();
 				status.textContent = 'Could not start Snake 3D. ' + (error?.message || error);

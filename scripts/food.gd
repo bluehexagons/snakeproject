@@ -24,6 +24,9 @@ var covering_rock_id: int = 0
 
 func _ready() -> void:
 	start_y = position.y
+	# Stagger the reflections without drawing from the spawn RNG.
+	time = position.x * 0.63 + position.z * 0.37
+	rotation.y = time * ROTATION_SPEED
 
 func get_pickup_position() -> Vector3:
 	# Sample the center of the hover animation at a fixed height in physics.
@@ -39,7 +42,6 @@ func _process(delta: float) -> void:
 			
 		if is_instance_valid(consuming_target):
 			var t = ease(progress, 0.7)
-			light.light_energy = base_energy * (1.0 - t)
 			global_position = global_position.lerp(consuming_target.global_position, t)
 			mesh.scale = Vector3.ONE * lerp(1.0, CONSUME_SCALE_END, t)
 			mesh.rotate_y(ROTATION_SPEED * (1.0 + progress * 2.0) * delta)
@@ -58,6 +60,8 @@ func eat(target: Node3D) -> float:
 	if not is_available():
 		return 0.0
 	is_consumed = true
+	# Hand the light to the replacement gem while this mesh spirals inward.
+	light.hide()
 	consume_timer = 0.0
 	consuming_target = target
 	return 10.0

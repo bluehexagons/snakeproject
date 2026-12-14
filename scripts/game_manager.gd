@@ -53,6 +53,31 @@ func _ready() -> void:
 	update_score(0)
 	DebugTelemetry.start_capture()
 
+# Draw the actual pickup materials behind the opaque transition. Compatibility
+# drivers can compile a new program on the first draw of each mesh/particle path.
+func warm_up_effects() -> void:
+	var samples := Node3D.new()
+	samples.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(samples)
+	var wake := player.wake.duplicate() as GPUParticles3D
+	wake.emitting = true
+	samples.add_child(wake)
+	samples.add_child(PICKUP_BURST.instantiate())
+	var bead := preload("res://scenes/snake_bead.tscn").instantiate() as Node3D
+	bead.position = Vector3(2, 0.5, 0)
+	bead.process_mode = Node.PROCESS_MODE_DISABLED
+	samples.add_child(bead)
+	var label := SCORE_POPUP.instantiate() as ScorePopup
+	label.process_mode = Node.PROCESS_MODE_DISABLED
+	label.modulate = Color.WHITE
+	label.text = "+0123456789"
+	score_popups.add_child(label)
+	# Particle simulation starts a frame before its first visible draw.
+	for frame in 3:
+		await get_tree().process_frame
+	samples.free()
+	label.free()
+
 func _configure_renderer_features() -> void:
 	if world_environment and world_environment.environment:
 		world_environment.environment.volumetric_fog_enabled = RenderingServer.get_current_rendering_method() == "forward_plus"
@@ -71,6 +96,7 @@ func _process(delta: float) -> void:
 	if session_mode != SessionMode.PLAYING or not is_instance_valid(player):
 		return
 
+	camera.follow(player, delta)
 	autosave_elapsed += maxf(delta, 0.0)
 	if autosave_elapsed < AUTOSAVE_INTERVAL:
 		return

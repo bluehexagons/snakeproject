@@ -33,7 +33,7 @@ void fragment() {
 	float lip = 1.0 - smoothstep(0.0, 0.019 + aa, abs(cut - 0.242));
 	float table = 1.0 - smoothstep(0.14 - aa, 0.14 + aa, cut);
 	float facet = dot(sign(p), vec2(0.14, -0.20));
-	float gleam = 0.52 + 0.36 * sin(along * 1.8);
+	float gleam = 0.52 + 0.36 * sin(along * 1.8 - TIME * 1.32);
 	float slash = exp(-abs(p.x + 0.66 * p.y - 0.12) * 36.0);
 	vec3 casing = rail_color.rgb + lamp_color.rgb * lens * 0.075;
 	casing *= 1.0 - seat * 0.81;

@@ -21,6 +21,7 @@ var lost_focus := false
 func _ready() -> void:
 	# The editor loads autoload scenes before importing SVGs on a fresh checkout.
 	screen.theme = load("res://resources/arena_theme.tres")
+	$Screen/Center/Panel/Content/Title.texture = load("res://artwork/title.svg")
 	back_button.pressed.connect(_dismiss_error)
 	screen.resized.connect(_fit_panel)
 	panel.resized.connect(_fit_panel)
@@ -82,6 +83,8 @@ func _change_scene(path: String, status: String, clear_save: bool) -> void:
 		return
 
 	await tree.scene_changed
+	if path == ARENA_PATH and DisplayServer.get_name() != "headless":
+		await tree.current_scene.warm_up_effects()
 	await tree.process_frame
 	Engine.time_scale = 1.0
 	await _fade_screen(0.0, REVEAL_DURATION)

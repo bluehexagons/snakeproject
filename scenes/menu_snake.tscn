@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" path="res://scenes/pickup_gem.tscn" id="gem"]
 [ext_resource type="Shader" path="res://shaders/menu_floor.gdshader" id="floor"]
 
+[ext_resource type="Script" path="res://scripts/board_air.gd" id="air"]
+
 [sub_resource type="ShaderMaterial" id="Tiles"]
 shader = ExtResource("floor")
 
@@ -18,6 +20,11 @@ background_color = Color(0.01, 0.035, 0.043, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.78, 0.91, 1, 1)
 ambient_light_energy = 0.55
+glow_enabled = true
+glow_intensity = 0.38
+glow_hdr_threshold = 0.86
+adjustment_enabled = true
+adjustment_saturation = 1.06
 
 [sub_resource type="StandardMaterial3D" id="Locator"]
 shading_mode = 0
@@ -74,4 +81,9 @@ scale = Vector3(1.08, 1.08, 1.08)
 light_color = Color(1, 0.6, 0.15, 1)
 light_energy = 1.7
 light_specular = 0.6
-omni_range = 1.65
+omni_range = 1.95
+
+[node name="Air" type="MultiMeshInstance3D" parent="." node_paths=PackedStringArray("key")]
+scale = Vector3(0.44, 0.55, 0.37)
+script = ExtResource("air")
+key = NodePath("../Key")

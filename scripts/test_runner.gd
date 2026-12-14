@@ -250,6 +250,17 @@ func _check_arena_loading() -> bool:
 		push_error("New Game did not hand control to a fresh arena")
 		return false
 
+	if arena.score_popups.get_child_count() or arena.find_child("PickupBurst", true, false):
+		push_error("Pickup effects from loading survived the reveal")
+		return false
+	var air := arena.get_node("GameplayContainer/Air")
+	var initial_rotation: Vector3 = air.key.rotation
+	await tree.process_frame
+	await tree.process_frame
+	if not air.multimesh or air.elapsed <= 0.0 or air.key.rotation.is_equal_approx(initial_rotation):
+		push_error("The arena wind and lights did not start")
+		return false
+
 	arena.player.facing_direction = Vector3.RIGHT
 	arena.player.has_started_moving = true
 	arena.player.stuck_elapsed = 1.5
@@ -283,9 +294,15 @@ func _check_arena_loading() -> bool:
 	if not (-arena.player.mesh_instance.basis.z).is_equal_approx(Vector3.RIGHT):
 		push_error("The paused head did not face the saved direction")
 		return false
+	air = arena.get_node("GameplayContainer/Air")
+	var paused_air: float = air.elapsed
+	var paused_view: Transform3D = arena.camera.get_camera_transform()
 	var saved_position: Vector3 = arena.player.position
 	for frame in 4:
 		await tree.physics_frame
+	if air.elapsed != paused_air or not arena.camera.get_camera_transform().is_equal_approx(paused_view):
+		push_error("Wind or camera tracking advanced in quick pause")
+		return false
 	if not arena.player.position.is_equal_approx(saved_position) or not is_equal_approx(arena.player.stuck_elapsed, 1.5):
 		push_error("A continued run advanced while waiting for Resume")
 		return false

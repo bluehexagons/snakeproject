@@ -44,6 +44,7 @@ script = ExtResource("1_script")
 shape = SubResource("SphereShape3D_1")
 
 [node name="Radiance" type="OmniLight3D" parent="."]
+light_cull_mask = 2
 position = Vector3(0, 0.34, 0)
 light_color = Color(0.14, 1, 0.84, 1)
 light_energy = 0.62

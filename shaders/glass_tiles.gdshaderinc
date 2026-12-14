@@ -40,13 +40,16 @@ vec3 glass_tiles(vec2 p, out float seam, out float finish) {
 	finish = mix(0.29 + 0.05 * satin - lip * 0.09, 0.72, max(etched, seam));
 	glass *= 0.91 + 0.10 * satin + 0.08 * bloom - bevel * 0.27;
 	glass += vec3(0.25, 0.54, 0.51) * (lip * shine + etched * satin * 0.12);
-	float reflection = p.x + p.y * 0.48 + cell.x * 0.14 + sin(TIME * 0.28) * 0.48;
+	float reflection = p.x + p.y * 0.48 + cell.x * 0.14 + sin(TIME * 0.34) * 1.38;
 	glass += vec3(0.064, 0.12, 0.12) * (0.55 * exp(-0.34 * abs(reflection + 5.0))
 		+ 0.26 * exp(-1.4 * abs(reflection - 6.0)));
 
 	// A narrow reflected panel breaks at every bevel.
 	float panel = reflection - 1.2 + (grain_hash(tile) - 0.5) * 0.38;
 	float glint = exp(-abs(panel) * 3.2) + 0.4 * exp(-abs(panel + 0.49) * 8.0);
-	glass += vec3(0.024, 0.041, 0.046) * glint * (1.0 - etched);
+	glass += vec3(0.046, 0.079, 0.084) * glint * (1.0 - etched);
+	// The warmer reflected pane grazes the polished lips in sequence.
+	float sweep = exp(-abs(panel + 4.8 + 3.4 * sin(TIME * 0.45)) * 0.78);
+	glass += vec3(0.13, 0.14, 0.084) * sweep * (lip + 0.42 * bevel + 0.08);
 	return glass;
 }

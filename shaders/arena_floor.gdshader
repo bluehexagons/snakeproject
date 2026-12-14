@@ -4,7 +4,7 @@ render_mode blend_mix, depth_draw_never;
 #include "res://shaders/glass_tiles.gdshaderinc"
 
 uniform vec4 inlay_color : source_color = vec4(0.76, 0.60, 0.26, 1.0);
-uniform float glass_opacity : hint_range(0.0, 1.0) = 0.86;
+uniform float glass_opacity : hint_range(0.0, 1.0) = 0.82;
 
 varying vec2 surface_position;
 

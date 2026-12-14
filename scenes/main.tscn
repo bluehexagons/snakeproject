@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3 uid="uid://b6s0if4c7k0x"]
+[gd_scene load_steps=24 format=3 uid="uid://b6s0if4c7k0x"]
 
 [ext_resource type="Script" uid="uid://yumb31ci6jtu" path="res://scripts/game_manager.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://dbkt4gaf6xf28" path="res://scenes/ui.tscn" id="2_ui"]
@@ -13,6 +13,8 @@
 [ext_resource type="Shader" path="res://shaders/glass_surface.gdshader" id="9_glass"]
 
 [ext_resource type="Shader" path="res://shaders/studio_sky.gdshader" id="10_sky"]
+
+[ext_resource type="Script" path="res://scripts/board_air.gd" id="air"]
 
 [sub_resource type="ShaderMaterial" id="StudioSkyMaterial"]
 shader = ExtResource("10_sky")
@@ -37,8 +39,12 @@ ssao_enabled = true
 ssao_radius = 0.65
 ssao_intensity = 0.85
 glow_enabled = true
-glow_intensity = 0.32
-glow_hdr_threshold = 0.90
+glow_intensity = 0.48
+glow_hdr_threshold = 0.82
+adjustment_enabled = true
+adjustment_brightness = 1.045
+adjustment_contrast = 1.025
+adjustment_saturation = 1.06
 volumetric_fog_density = 0.0016
 volumetric_fog_albedo = Color(0.34, 0.43, 0.51, 1)
 volumetric_fog_sky_affect = 0.0
@@ -62,7 +68,7 @@ shader = ExtResource("9_glass")
 shader_parameter/glass_tint = Color(0.12, 0.38, 0.29, 1)
 shader_parameter/glow_tint = Color(0.13, 0.31, 0.28, 1)
 shader_parameter/glow_strength = 0.15
-shader_parameter/opacity = 0.76
+shader_parameter/opacity = 0.65
 
 [sub_resource type="ShaderMaterial" id="BackdropMaterial"]
 shader = ExtResource("6_backdrop")
@@ -84,6 +90,7 @@ environment = SubResource("Environment_1")
 process_mode = 1
 
 [node name="Ground" type="MeshInstance3D" parent="GameplayContainer"]
+layers = 3
 cast_shadow = 0
 mesh = SubResource("FloorMesh")
 
@@ -113,7 +120,7 @@ material_override = SubResource("RailMaterial")
 rotation = Vector3(-1.08, -0.98, 0)
 light_color = Color(1, 0.92, 0.79, 1)
 light_energy = 1.26
-light_specular = 0.08
+light_specular = 0.10
 shadow_enabled = true
 shadow_bias = 0.10
 shadow_normal_bias = 0.52
@@ -128,6 +135,11 @@ rotation = Vector3(-0.50, 2.27, 0)
 light_color = Color(0.52, 0.74, 1, 1)
 light_energy = 0.40
 sky_mode = 1
+
+[node name="Air" type="MultiMeshInstance3D" parent="GameplayContainer" node_paths=PackedStringArray("key", "fill")]
+script = ExtResource("air")
+key = NodePath("../KeyLight")
+fill = NodePath("../FillLight")
 
 [node name="Camera3D" type="Camera3D" parent="GameplayContainer"]
 process_mode = 3
