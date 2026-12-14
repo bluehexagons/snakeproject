@@ -141,6 +141,8 @@ func toggle_gameplay_pause() -> void:
 	var next := SessionMode.PLAYING if session_mode == SessionMode.QUICK_PAUSED else SessionMode.QUICK_PAUSED
 	_play_pause_cue(next == SessionMode.QUICK_PAUSED)
 	_set_session_mode(next)
+	if next == SessionMode.QUICK_PAUSED:
+		_save_or_show_error()
 
 func toggle_pause(play_cue: bool = false) -> void:
 	if session_mode == SessionMode.GAME_OVER:
@@ -150,6 +152,8 @@ func toggle_pause(play_cue: bool = false) -> void:
 	if play_cue:
 		_play_pause_cue(next == SessionMode.MENU_PAUSED)
 	_set_session_mode(next)
+	if next == SessionMode.MENU_PAUSED:
+		_save_or_show_error()
 
 func _play_pause_cue(paused: bool) -> void:
 	SoundFx.play(SoundFx.Cue.UI, 0.49, -5 if paused else 7)
@@ -256,18 +260,20 @@ func game_over(reason: Player.Loss = Player.Loss.WALL) -> void:
 	ui.show_game_over(score, GameState.get_best_score(), is_new_best, reason)
 
 func return_to_main_menu() -> void:
-	if ArenaLoading.is_transitioning() or not _save_before_leaving():
+	if ArenaLoading.is_transitioning() or not _save_or_show_error():
 		return
 	ArenaLoading.open_main_menu()
 
 func save_and_quit() -> void:
-	if is_quitting or not _save_before_leaving():
+	if is_quitting or not _save_or_show_error():
 		return
 	is_quitting = true
 	Engine.time_scale = 1.0
 	SoundFx.quit_game()
 
-func _save_before_leaving() -> bool:
+# Start a checkpoint as soon as play stops. Browser storage syncs
+# asynchronously and may still be pending if the tab is reloaded on exit.
+func _save_or_show_error() -> bool:
 	if save_game_state():
 		return true
 	_set_session_mode(SessionMode.MENU_PAUSED)
@@ -347,7 +353,6 @@ func _notification(what: int) -> void:
 		if is_node_ready() and session_mode != SessionMode.GAME_OVER:
 			if session_mode == SessionMode.PLAYING:
 				_set_session_mode(SessionMode.MENU_PAUSED)
-			if not save_game_state() and session_mode == SessionMode.MENU_PAUSED:
-				ui.show_save_error()
+			_save_or_show_error()
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready():
 		save_and_quit()

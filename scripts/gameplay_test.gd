@@ -107,8 +107,10 @@ func run() -> void:
 	main.notification(NOTIFICATION_APPLICATION_FOCUS_IN)
 	check(main.session_mode == main.SessionMode.MENU_PAUSED, "Returning to the window resumed gameplay without consent")
 	main.toggle_pause()
-	main.toggle_gameplay_pause()
 	check(GameState.delete_save_game(), "Failed to clear focus-loss fixture")
+	main.toggle_gameplay_pause()
+	check(GameState.load_game_state().get("score") == main.score, "Quick pause did not checkpoint the run")
+	check(GameState.delete_save_game(), "Failed to clear quick-pause fixture")
 	main.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
 	check(main.session_mode == main.SessionMode.QUICK_PAUSED, "Focus loss changed an existing Space pause")
 	check(GameState.has_saved_game(), "Focus loss while already paused did not save")
@@ -135,7 +137,9 @@ func run() -> void:
 	var open_menu = InputEventAction.new()
 	open_menu.action = "gameplay_menu"
 	open_menu.pressed = true
+	check(GameState.delete_save_game(), "Failed to clear prior pause checkpoint")
 	main._unhandled_input(open_menu)
+	check(GameState.has_saved_game(), "Opening the pause menu did not checkpoint the run")
 	check(main.session_mode == main.SessionMode.MENU_PAUSED and main.ui.pause_menu.visible
 		and not main.ui.gameplay_pause_label.visible and not main.ui.steering.steering_enabled,
 		"Opening the menu from quick pause left the session in a mixed state")
@@ -1012,6 +1016,10 @@ func _check_failed_exit_save() -> void:
 	check(DirAccess.make_dir_absolute(blocked_path) == OK, "Failed to block the save destination")
 	GameState.save_file_path = blocked_path
 
+	main.toggle_gameplay_pause()
+	check(main.session_mode == main.SessionMode.MENU_PAUSED and main.ui.save_error_label.is_visible_in_tree(),
+		"A failed quick-pause checkpoint did not show the save error")
+	main.toggle_pause()
 	main.return_to_main_menu()
 	check(main.session_mode == main.SessionMode.MENU_PAUSED and main.is_inside_tree(), "Failed menu save discarded the live game")
 	check(main.ui.save_error_label.is_visible_in_tree(), "Pause menu hid the failed save")

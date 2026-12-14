@@ -18,7 +18,8 @@ and fades into the main menu once the canvas is ready.
 - [GameManager](../../scripts/game_manager.gd) connects the arena to the HUD
   and coordinates scoring, spawning, autosave, and resume. Playing, quick
   pause, menu pause, and game over are distinct session modes. Both pause
-  modes suspend arena simulation. Game over disables steering and lets the
+  modes suspend arena simulation. Pausing checkpoints the run so browser
+  storage can start syncing before the player leaves. Game over disables steering and lets the
   arena continue in slow motion so the body can break apart.
 - [ArenaSpawner](../../scripts/arena_spawner.gd) chooses placements for food
   and rocks based on clearance from the snake and other objects. Food

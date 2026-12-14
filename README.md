@@ -38,8 +38,8 @@ menus with the arrow keys, Tab, and Enter, or the D-pad and A / Cross.
 
 ## Saved games
 
-The game autosaves every five seconds during play. Switching away pauses
-and saves the run. You can also return to the main menu from the pause menu
+The game autosaves every five seconds during play and when you pause.
+Switching away also pauses and saves the run. You can also return to the main menu from the pause menu
 and choose **Continue** later. The camera returns to your saved view and
 the arena waits for **Resume**, Space, Enter, or A / Cross. If saving fails
 while you try to leave, the game stays paused so you can try again.
