@@ -25,6 +25,9 @@ python3 scripts/verify_project.py --godot godot --timeout 120
 ```
 
 The runner imports resources headlessly, then runs both test scenes.
+The project imports its small asset set serially to avoid intermittent
+`texture_2d_initialize` failures in Godot 4.7.2's headless renderer on
+Windows. This setting only affects imports.
 
 - [Smoke test](../../scripts/test_runner.gd) covers resource loading, fresh spawn,
   save compatibility and recovery, and shared physics and audio behavior.
