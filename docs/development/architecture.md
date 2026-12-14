@@ -49,8 +49,10 @@ and fades into the main menu once the canvas is ready.
   a reserved voice. Double-score pickups add a fifth between the main
   strike and its octave.
 - [GlassWind](../../scripts/glass_wind.gd) filters seeded stereo noise
-  through two resonators and crossfades the loop boundary. Its dedicated
-  voice carries across scenes and quiets during pauses and after a loss.
+  through two resonators. Native playback crossfades the loop boundary.
+  Web playback eases into a lull while the browser reschedules the sample.
+  Its dedicated voice carries across scenes and quiets during pauses and
+  after a loss.
   The title adds occasional chimes. Web ambience waits for input, and
   muting or losing focus stops all voices, including their echoes.
 - [DebugTelemetry](../../scripts/debug_telemetry.gd)

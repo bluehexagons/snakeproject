@@ -332,6 +332,14 @@ func _check_wind() -> bool:
 			push_error("Wind channel is silent, clipped or discontinuous at the join")
 			return false
 
+	var tapered := GlassWind.render(true).data
+	if tapered.size() != pcm.size() or tapered.decode_u32(0) != 0 or tapered.decode_u32(tapered.size() - 4) != 0:
+		push_error("The Web wind sample must start and end at silence")
+		return false
+	if tapered.count(0) == tapered.size():
+		push_error("Empty Web wind sample")
+		return false
+
 	SoundFx.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
 	SoundFx.play(SoundFx.Cue.WARNING)
 	var silent := not wind.playing and not SoundFx._alert.playing
