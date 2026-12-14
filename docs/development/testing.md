@@ -57,8 +57,10 @@ fork workflow approval setting on **Require approval for all external
 contributors** so any workflows proposed by external contributors need approval.
 
 The [setup action](../../.github/actions/setup-godot/action.yml) verifies the
-editor and export templates. CI packages both targets on Linux. A clean
-Windows runner verifies the Windows ZIP hash, extracts the archive into a
+editor and export templates. CI packages both targets on Linux. After
+packaging, run `node scripts/verify_web_checkpoint.cjs` to repeat the CI
+checks for stale saves across tabs, storage quotas and restricted embeds.
+A clean Windows runner verifies the Windows ZIP hash, extracts the archive into a
 path containing a space and runs the shipped executable headlessly for 15
 frames. Check graphics, sound and input separately. Download the
 `release-downloads` artifact within seven days for manual testing.

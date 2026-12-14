@@ -177,6 +177,44 @@
 			<noscript><p>Enable JavaScript to play Snake 3D.</p></noscript>
 		</div>
 	</div>
+	<script id="checkpoint">
+		// A reload can interrupt the engine's asynchronous IndexedDB write.
+		// Keep one checkpoint per tab, scoped to this embed and save format.
+		const checkpointKey = 'snake3d:v1:' + location.pathname;
+		const revisionKey = checkpointKey + ':revision';
+		window.snake3dTab = {
+			read() {
+				try {
+					// A different tab can finish a run, leaving no file timestamp
+					// to compare with this tab's pending save.
+					const revision = sessionStorage.getItem(revisionKey);
+					if (revision && revision !== localStorage.getItem(revisionKey)) {
+						return null;
+					}
+					return sessionStorage.getItem(checkpointKey);
+				} catch {
+					return null;
+				}
+			},
+			write(text) {
+				try {
+					// Invalidate older snapshots even if this save exceeds quota.
+					sessionStorage.removeItem(checkpointKey);
+					sessionStorage.removeItem(revisionKey);
+					const revision = crypto.getRandomValues(new Uint32Array(4)).join('-');
+					try {
+						localStorage.setItem(revisionKey, revision);
+						sessionStorage.setItem(revisionKey, revision);
+					} catch {
+						// Some embeds allow only tab-local storage.
+					}
+					sessionStorage.setItem(checkpointKey, text);
+				} catch {
+					// Embedded browsers may deny storage or impose a small quota.
+				}
+			},
+		};
+	</script>
 	<script src="$GODOT_URL"></script>
 	<script>
 		const config = $GODOT_CONFIG;
@@ -188,28 +226,6 @@
 
 		const retry = document.getElementById('retry');
 		retry.addEventListener('click', () => location.reload());
-
-		// A reload can interrupt the engine's asynchronous IndexedDB write.
-		// Keep one checkpoint per tab, scoped to this embed and save format.
-		const checkpointKey = 'snake3d:v1:' + location.pathname;
-		window.snake3dTab = {
-			read() {
-				try {
-					return sessionStorage.getItem(checkpointKey);
-				} catch {
-					return null;
-				}
-			},
-			write(text) {
-				try {
-					// An oversized save must never leave the older snapshot active.
-					sessionStorage.removeItem(checkpointKey);
-					sessionStorage.setItem(checkpointKey, text);
-				} catch {
-					// Embedded browsers may deny storage or impose a small quota.
-				}
-			},
-		};
 
 		async function startGame() {
 			try {

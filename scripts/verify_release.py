@@ -37,6 +37,10 @@ def check_plan():
     plan = json.loads((ROOT / ".basaltwater/publishing.json").read_text(encoding="utf-8"))
     expected = {"web": f"snake3d-v{version}-web.zip",
                 "windows": f"snake3d-v{version}-windows-x86_64.zip"}
+    if plan["itch"]["game"] != "bluehexagons/snake-3d":
+        raise ValueError("Expected the bluehexagons/snake-3d itch.io destination")
+    if set(plan["itch"]["channels"]) != set(expected):
+        raise ValueError("Expected exactly the web and windows publishing channels")
     for channel, name in expected.items():
         build = plan["itch"]["channels"][channel]
         archive = plan["builds"][build]["archive"]

@@ -62,6 +62,8 @@ jobs:
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then version="$GITHUB_REF_NAME"; fi
           directory="$(bash scripts/package_release.sh "$version")"
           printf 'directory=%s\n' "$directory" >> "$GITHUB_OUTPUT"
+      - name: Test reload recovery in the exported Web shell
+        run: node scripts/verify_web_checkpoint.cjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-downloads
