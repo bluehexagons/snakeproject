@@ -104,7 +104,7 @@ func stop_all() -> void:
 	for voice in _impact_voices + _cue_voices:
 		voice.stop()
 
-func quit_game() -> void:
+func quit_game(exit_code: int = 0) -> void:
 	if _quitting:
 		return
 	_quitting = true
@@ -115,7 +115,7 @@ func quit_game() -> void:
 	var deadline := Time.get_ticks_msec() + 120
 	while Time.get_ticks_msec() < deadline:
 		await get_tree().process_frame
-	get_tree().quit()
+	get_tree().quit(exit_code)
 
 func set_muted(value: bool) -> void:
 	muted = value

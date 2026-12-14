@@ -177,11 +177,8 @@ func run() -> void:
 		get_tree().quit(1)
 		return
 
-	# Release the long stereo tails before the audio driver shuts down.
-	SoundFx.stop_all()
-	await get_tree().create_timer(0.12, true, false, true).timeout
 	print("Smoke test passed")
-	get_tree().quit(0)
+	SoundFx.quit_game()
 
 func _check_menu_snake(snake: Node3D) -> bool:
 	if snake.chain.size() < 3 or snake.chain[1].get_active_material(0) == snake.chain[2].get_active_material(0):
